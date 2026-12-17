@@ -82,7 +82,7 @@ Responsible for server-side programming, appplication logic and processing syste
 Responsible for database design, table creation, relationships and database  management
 
 ### Integration Team
-Responsible for i tegration frontend, backend and databse components to ensure that the system functions correctly
+Responsible for integration frontend, backend and databse components to ensure that the system functions correctly
 
 ### Project status
 
