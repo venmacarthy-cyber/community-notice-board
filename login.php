@@ -70,7 +70,7 @@
         </button>
 
     </main>
-<script src="js/api.js"></script>
-<script src="js/auth.js"></script>
+<script src="assets/js/ajax.js"></script>
+<script src="assets/js/main.js"></script>
 </body>
 </html>
