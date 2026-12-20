@@ -1,0 +1,41 @@
+/* =====================================================
+   CAMPUS NOTICE BOARD SYSTEM (CNBS)
+   Responsive stylesheet
+   Load this file after style.css
+   ===================================================== */
+
+/* Responsive tablet */
+
+@media (max-width: 900px) {
+    :root { --sidebar-width: 205px; }
+    .main-content { padding: 24px; }
+    .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+    .calendar { min-height: 220px; }
+    .notice-body { grid-template-columns: 1fr 1fr; }
+}
+
+/* Responsive mobile */
+@media (max-width: 650px) {
+    .dashboard, .dashboard-container { flex-direction: column; }
+    .sidebar { width: 100%; min-width: 0; min-height: auto; flex: 0 0 auto; padding: 12px 14px; }
+    .sidebar h2 { margin: 0 0 8px; padding: 4px 8px; font-size: 21px; }
+    .user-info { display: none; }
+    .sidebar nav { flex-direction: row; gap: 4px; overflow-x: auto; padding-bottom: 3px; }
+    .sidebar nav a { flex: 0 0 auto; padding: 10px 12px; white-space: nowrap; font-size: 12px; }
+    .main-content { width: 100%; padding: 18px 14px 30px; }
+    .topbar { margin-bottom: 20px; }
+    .topbar input { width: min(250px, 70%); }
+    .dashboard-grid, .notice-body { grid-template-columns: 1fr; }
+    .notice-photo, .notice-photo img { min-height: 190px; }
+    .notice-heading { align-items: flex-start; flex-direction: column; }
+    .admin-grid, .bookmarks-grid { grid-template-columns: 1fr; }
+    .auth-container { margin: 28px auto; padding: 25px 20px; }
+    .auth-header { padding: 14px 18px; }
+    .auth-header p { font-size: 12px; }
+    .comments form { align-items: stretch; flex-direction: column; }
+    .search-filters select, .user-controls select { width: 100%; flex: 1 1 100%; }
+    .search-bar { align-items: stretch; }
+    .profile-container { padding: 18px; }
+    .bookmark-card { align-items: flex-start; }
+    table { min-width: 620px; }
+}
