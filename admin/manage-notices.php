@@ -36,7 +36,7 @@
 
     </table>
    
-<script src="js/api.js"></script>
-<script src="js/admin.js"></script>
+<script src="assets/js/ajax.js"></script>
+<script src="assets/js/main.js"></script>
 
 </section>
