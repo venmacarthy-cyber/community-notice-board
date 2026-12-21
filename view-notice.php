@@ -1,14 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CNBS - Notice Details</title>
-
-   <link rel="stylesheet" href="css/style.css">
-   <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
 
 <body>
@@ -16,100 +14,91 @@
 <div class="dashboard">
 
     <aside class="sidebar">
-
         <h2>CNBS</h2>
 
         <div class="user-info">
-            <img src="images/default-profile.png"
-                 alt="User Profile">
+            <div class="avatar-icon" aria-hidden="true">♙</div>
             <span>User</span>
+            <a href="profile.html">Edit Profile</a>
         </div>
 
         <nav>
             <a href="index.html">Home</a>
             <a href="my-notices.html">My Notices</a>
             <a href="bookmarks.html">Bookmarks</a>
+            <a href="admin.html">Admin Portal</a>
         </nav>
-
     </aside>
-
 
     <main class="main-content">
 
         <header class="topbar">
-            <button class="menu-btn">☰</button>
+            <button class="menu-btn" type="button" aria-label="Toggle navigation">☰</button>
+            <input type="search" placeholder="Search">
         </header>
 
-        <a href="index.html">← Back to Notices</a>
+        <a href="index.html" class="back-link">← Back to Notices</a>
 
         <section class="notice-detail">
 
             <div class="notice-heading">
-
                 <div>
                     <h1>Notice Title</h1>
                     <small>Date and Time Here</small>
                 </div>
 
-                <button id="bookmarkBtn">
-                    ☆ Bookmark
-                </button>
-
+                <button type="button">♧ Bookmark</button>
             </div>
 
             <div class="notice-body">
 
                 <div class="notice-photo">
-                    <img src="images/notice.jpg"
-                         alt="Notice Image">
+                    <img src="images/notice-placeholder.jpg"
+                         alt="Notice image">
                 </div>
 
                 <p>
-                    Notice description goes here.
-                    This section displays the complete
-                    announcement information.
+                    Notice description here.
+                    Add the full announcement details here.
                 </p>
 
             </div>
 
-        </section>
+            <section class="comments">
 
+                <h2>Comments</h2>
 
-        <!-- Comments -->
-        <section class="comments">
+                <div class="comment">
+                    <strong>User 1</strong>
+                    <p>Comment here.</p>
+                    <small>Date and Time</small>
+                </div>
 
-            <h2>Comments</h2>
+                <div class="comment">
+                    <strong>User 2</strong>
+                    <p>Comment here.</p>
+                    <small>Date and Time</small>
+                </div>
 
-            <div class="comment">
-                <strong>User 1</strong>
-                <p>Comment goes here.</p>
-            </div>
+                <div class="comment">
+                    <strong>User 3</strong>
+                    <p>Comment here.</p>
+                    <small>Date and Time</small>
+                </div>
 
-            <div class="comment">
-                <strong>User 2</strong>
-                <p>Another comment goes here.</p>
-            </div>
+                <form>
+                    <input type="text" placeholder="Add a comment...">
+                    <button type="submit">Post</button>
+                </form>
 
-            <form id="commentForm">
-
-                <input
-                    type="text"
-                    name="comment"
-                    placeholder="Add a comment..."
-                    required>
-
-                <button type="submit">
-                    Send
-                </button>
-
-            </form>
+            </section>
 
         </section>
 
     </main>
-
 </div>
-<script src="assets/js/ajax.js"></script>
-<script src="assets/js/main.js"></script>
+
+<script src="js/main.js"></script>
+<script src="js/ajax.js"></script>
 </body>
 </html>
