@@ -1,1 +1,1289 @@
+/* =========================================
+   CNBS - CAMPUS NOTICE BOARD SYSTEM
+   MAIN STYLESHEET
+========================================= */
 
+/* =========================================
+   1. COLOUR PALETTE
+========================================= */
+
+:root {
+    --primary: #192F53;
+    --secondary: #263F64;
+    --white: #FFFFFF;
+    --grey: #D9D9D9;
+    --light-grey: #F4F4F4;
+    --black: #111111;
+    --red: #D93636;
+}
+
+/* =========================================
+   2. GENERAL STYLING
+========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--white);
+    color: var(--black);
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+    font-family: inherit;
+    padding: 10px 16px;
+    border-radius: 5px;
+    border: none;
+}
+
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+/* =========================================
+   3. DASHBOARD LAYOUT
+========================================= */
+
+.dashboard {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* =========================================
+   4. SIDEBAR & NAVIGATION
+========================================= */
+
+.sidebar {
+    width: 180px;
+    background: var(--primary);
+    color: var(--white);
+    flex-shrink: 0;
+}
+
+.sidebar h2 {
+    padding: 20px;
+    font-size: 22px;
+}
+
+.user-info {
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+
+.user-info img {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    margin-top: 10px;
+}
+
+.sidebar nav a {
+    padding: 13px 20px;
+    color: white;
+    font-size: 14px;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    background: white;
+    color: var(--primary);
+    border-radius: 0 8px 8px 0;
+}
+
+/* =========================================
+   5. MAIN CONTENT & TOPBAR
+========================================= */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 20px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--grey);
+    margin-bottom: 20px;
+}
+
+.menu-btn {
+    border: none;
+    background: transparent;
+    font-size: 24px;
+}
+
+.topbar input {
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+}
+
+/* =========================================
+   6. HOMEPAGE
+========================================= */
+
+.emergency-banner {
+    background: #000000;
+    color: var(--red);
+    border-radius: 8px;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.emergency-banner span {
+    font-size: 30px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 20px;
+}
+
+.notices,
+.calendar {
+    padding: 10px;
+}
+
+.calendar {
+    background: var(--primary);
+    color: white;
+    border-radius: 8px;
+    min-height: 300px;
+    padding: 20px;
+}
+
+/* =========================================
+   7. NOTICE CARDS
+========================================= */
+
+.notice-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+}
+
+.notice-card h3 {
+    font-size: 16px;
+    margin-bottom: 5px;
+}
+
+.notice-card small {
+    color: #777;
+    font-size: 11px;
+}
+
+.notice-image {
+    width: 65px;
+    height: 65px;
+    background: var(--grey);
+    border-radius: 5px;
+    flex-shrink: 0;
+}
+
+/* =========================================
+   8. LOGIN & REGISTRATION PAGES
+========================================= */
+
+.auth-page {
+    background: white;
+    min-height: 100vh;
+}
+
+.auth-header {
+    background: var(--primary);
+    color: white;
+    padding: 15px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.auth-header a {
+    text-decoration: underline;
+}
+
+.auth-container {
+    width: 90%;
+    max-width: 400px;
+    margin: 50px auto;
+    text-align: center;
+}
+
+.auth-container h1 {
+    font-size: 32px;
+    margin-bottom: 5px;
+}
+
+.auth-container form {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.auth-container input {
+    padding: 12px;
+    border: 1px solid #aaa;
+    border-radius: 8px;
+    width: 100%;
+}
+
+.auth-container button {
+    padding: 12px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+}
+
+.form-options label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.form-options input {
+    width: auto;
+}
+
+.google-btn {
+    width: 100%;
+    background: white;
+    color: var(--black);
+    border: 1px solid #aaa;
+}
+
+/* =========================================
+   9. NOTICE DETAILS PAGE
+========================================= */
+
+.notice-detail {
+    margin-top: 20px;
+}
+
+.notice-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.notice-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.notice-photo {
+    width: 45%;
+    background: var(--grey);
+    border-radius: 6px;
+}
+
+.notice-photo img {
+    width: 100%;
+    display: block;
+    border-radius: 6px;
+    object-fit: cover;
+}
+
+.notice-body p {
+    flex: 1;
+    line-height: 1.6;
+}
+
+.comments {
+    margin-top: 20px;
+    padding: 15px;
+    background: var(--light-grey);
+}
+
+.comments h2 {
+    margin-bottom: 15px;
+}
+
+.comment {
+    padding: 10px;
+    border-bottom: 1px solid #ccc;
+}
+
+.comment p {
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.comments form {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.comments input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid #aaa;
+    border-radius: 5px;
+}
+
+/* =========================================
+   10. SEARCH PAGE
+========================================= */
+
+.search-container {
+    width: 100%;
+}
+
+.search-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.search-bar input {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #aaa;
+    border-radius: 20px;
+}
+
+.search-filters {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.search-filters select {
+    padding: 8px;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+}
+
+.search-results {
+    margin-top: 15px;
+}
+
+/* =========================================
+   11. USER PROFILE PAGE
+========================================= */
+
+.profile-container {
+    max-width: 900px;
+    margin: 20px auto;
+}
+
+.profile-container form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 450px;
+}
+
+.profile-container input,
+.profile-container textarea {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.profile-picture {
+    margin-bottom: 20px;
+}
+
+.profile-picture img {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* =========================================
+   12. MY NOTICES PAGE
+========================================= */
+
+.my-notices {
+    width: 100%;
+}
+
+.my-notices form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 15px 0 25px;
+}
+
+.my-notices input,
+.my-notices textarea {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    width: 100%;
+}
+
+.my-notices textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* =========================================
+   13. BOOKMARKS PAGE
+========================================= */
+
+/* Main Page Layout */
+
+.bookmarks-page {
+    width: 100%;
+}
+
+.dashboard-container {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+    align-items: stretch;
+}
+
+/* Sidebar */
+
+.sidebar {
+    width: 220px;
+    flex: 0 0 220px;
+    min-height: 100vh;
+}
+
+/* Main Content */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 30px;
+    box-sizing: border-box;
+}
+
+/* Page Header */
+
+.page-header {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 25px;
+}
+
+.page-header h1 {
+    margin: 0;
+}
+
+/* Filter Section */
+
+.filter-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 25px;
+}
+
+.filter-section select {
+    width: 150px;
+    height: 42px;
+}
+
+.filter-section input {
+    flex: 1;
+    min-width: 120px;
+    height: 42px;
+}
+
+.filter-section select,
+.filter-section input {
+    padding: 0 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+/* Bookmarks Grid */
+
+.bookmarks-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+    align-items: start;
+}
+
+/* Bookmark Cards */
+
+.bookmark-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    min-height: 100px;
+    padding: 20px;
+    margin: 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+/* Bookmark Card Text */
+
+.bookmark-card h3 {
+    margin: 0 0 5px;
+}
+
+.bookmark-card p {
+    margin: 0;
+    font-size: 13px;
+    color: #777;
+}
+
+/* Countdown Button */
+
+.countdown {
+    background: var(--grey);
+    padding: 12px 16px;
+    border-radius: 5px;
+    text-align: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+    border: none;
+    cursor: pointer;
+}
+
+/* Responsive Layout - Tablet & Mobile */
+
+@media (max-width: 768px) {
+
+    .dashboard-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+        flex: none;
+    }
+
+    .main-content {
+        width: 100%;
+        padding: 20px;
+    }
+
+    .filter-section {
+        flex-wrap: wrap;
+    }
+
+    .filter-section select {
+        flex: 1;
+        min-width: 120px;
+    }
+
+    .filter-section input {
+        flex: 1 1 100%;
+    }
+
+    .bookmarks-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .bookmark-card {
+        width: 100%;
+    }
+}
+
+/* =========================================
+   14. ADMIN DASHBOARD
+========================================= */
+
+.admin-dashboard {
+    width: 100%;
+}
+
+.admin-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    max-width: 650px;
+    margin: 20px 0;
+}
+
+.admin-card {
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px;
+    text-align: center;
+}
+
+.admin-card:hover {
+    background: var(--light-grey);
+}
+
+/* =========================================
+   15. MANAGE NOTICES & MANAGE USERS
+========================================= */
+
+.manage-notices,
+.manage-users {
+    width: 100%;
+}
+
+.admin-tabs {
+    display: flex;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.admin-tabs button {
+    background: white;
+    border: 1px solid #aaa;
+}
+
+.admin-tabs button:hover {
+    background: var(--primary);
+    color: white;
+}
+
+.user-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
+
+.user-controls input,
+.user-controls select {
+    padding: 9px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+/* =========================================
+   16. TABLE STYLING
+========================================= */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th {
+    background: var(--primary);
+    color: white;
+    padding: 12px;
+    text-align: left;
+}
+
+td {
+    border: 1px solid #ccc;
+    padding: 12px;
+}
+
+td button {
+    padding: 6px 10px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+}
+
+/* =========================================
+   17. BUTTON STYLING
+========================================= */
+
+button.primary {
+    background: var(--primary);
+    color: white;
+}
+
+button.danger {
+    background: #D93636;
+    color: white;
+}
+
+/* =========================================
+   18. RESPONSIVE DESIGN - TABLET
+========================================= */
+
+@media screen and (max-width: 768px) {
+
+    .dashboard {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .sidebar h2 {
+        padding: 12px;
+    }
+
+    .user-info {
+        display: none;
+    }
+
+    .sidebar nav {
+        flex-direction: row;
+        overflow-x: auto;
+    }
+
+    .sidebar nav a {
+        padding: 12px;
+        white-space: nowrap;
+    }
+
+    .main-content {
+        padding: 12px;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-container {
+        margin-top: 35px;
+    }
+
+    .admin-grid {
+        grid-template-columns: 1fr;
+    }
+
+    table {
+        min-width: 600px;
+    }
+
+    .manage-users,
+    .manage-notices,
+    .my-notices {
+        overflow-x: auto;
+    }
+}
+
+/* =========================================
+   19. RESPONSIVE DESIGN - MOBILE
+========================================= */
+
+@media screen and (max-width: 480px) {
+
+    .notice-card {
+        gap: 8px;
+        padding: 10px 5px;
+    }
+
+    .notice-image {
+        width: 55px;
+        height: 55px;
+    }
+
+    .notice-card h3 {
+        font-size: 14px;
+    }
+
+    .auth-container h1 {
+        font-size: 26px;
+    }
+
+    .notice-body {
+        flex-direction: column;
+    }
+
+    .notice-photo {
+        width: 100%;
+    }
+
+    .notice-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .bookmark-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .comments form {
+        flex-direction: column;
+    }
+
+    .auth-header {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .auth-header h2 {
+        font-size: 18px;
+    }
+
+    .auth-header p {
+        font-size: 11px;
+    }
+
+    .search-filters {
+        flex-direction: column;
+    }
+
+    .search-filters select {
+        width: 100%;
+    }
+}
+
+/* =====================================================
+   WIREFRAME ALIGNMENT OVERRIDES - CNBS
+   Additive overrides; preserves the existing palette.
+===================================================== */
+
+:root {
+    --sidebar-width: 210px;
+}
+
+body {
+    background: #fff;
+    font-size: 12px;
+}
+
+.dashboard {
+    min-height: 100vh;
+    background: #fff;
+}
+
+.sidebar {
+    flex: 0 0 210px;
+    width: 210px;
+    min-width: 210px;
+    padding: 10px 0;
+    border-radius: 0;
+}
+
+.sidebar h2 {
+    font-size: 18px;
+    margin: 0 0 10px;
+    padding: 0 16px;
+}
+
+.user-info {
+    padding: 5px 14px 13px;
+    margin-bottom: 8px;
+}
+
+.sidebar nav {
+    gap: 1px;
+}
+
+.sidebar nav a {
+    min-height: 34px;
+    padding: 8px 14px;
+    border-radius: 0 7px 7px 0;
+    margin-right: 4px;
+    font-size: 11px;
+}
+
+.main-content {
+    width: calc(100% - 210px);
+    min-width: 0;
+    padding: 0 18px 24px;
+    background: #fff;
+}
+
+.topbar {
+    min-height: 42px;
+    height: 42px;
+    padding: 0 0 7px;
+    margin-bottom: 9px;
+}
+
+.topbar input {
+    min-height: 25px;
+    height: 25px;
+    width: 190px;
+    font-size: 10px;
+}
+
+.emergency-banner {
+    min-height: 48px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+}
+
+.dashboard-grid {
+    grid-template-columns:
+        minmax(0, 1.05fr)
+        minmax(170px, .95fr);
+    gap: 10px;
+}
+
+.notices,
+.calendar,
+.content-panel {
+    border-radius: 5px;
+    box-shadow: none;
+}
+
+.notices {
+    padding: 0;
+    border: 0;
+}
+
+.notices > h2 {
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.notice-card {
+    min-height: 58px;
+    padding: 5px 2px;
+    gap: 8px;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.notice-image {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+    border-radius: 4px;
+}
+
+.notice-card h3 {
+    font-size: 11px;
+}
+
+.calendar {
+    min-height: 190px;
+    padding: 12px;
+    background: var(--primary);
+}
+
+.calendar h2 {
+    color: #fff;
+    font-size: 13px;
+}
+
+.calendar-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(255,255,255,.35);
+    color: #fff;
+    font-size: 10px;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px 2px;
+    padding-top: 9px;
+    color: #fff;
+    text-align: center;
+    font-size: 9px;
+}
+
+.calendar-grid span {
+    padding: 2px 0;
+}
+
+/* Authentication alignment */
+
+.auth-header {
+    height: 44px;
+    min-height: 44px;
+    padding: 0 5%;
+}
+
+.auth-container {
+    width: min(92%, 360px);
+    margin: 8px auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.auth-container h1 {
+    color: #111;
+    font-size: 25px;
+}
+
+.auth-container form {
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.auth-container input:not([type=checkbox]) {
+    height: 34px;
+    min-height: 34px;
+    border-radius: 7px;
+}
+
+.auth-container form button {
+    height: 32px;
+    min-height: 32px;
+}
+
+.auth-container .google-btn {
+    height: 30px;
+    min-height: 30px;
+    border: 1px solid #aaa;
+    color: #111;
+    background: #fff;
+}
+
+/* Profile alignment */
+
+.profile-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 150px;
+    gap: 20px;
+    max-width: 850px;
+    padding: 8px 0;
+    border: 0;
+    box-shadow: none;
+}
+
+.profile-container > h2 {
+    grid-column: 1 / -1;
+}
+
+.profile-container form {
+    grid-column: 1;
+    grid-row: 2;
+    max-width: none;
+}
+
+.profile-picture {
+    grid-column: 2;
+    grid-row: 2;
+    flex-direction: column;
+    align-items: center;
+}
+
+.profile-picture img {
+    width: 110px;
+    height: 110px;
+}
+
+/* Bookmarks alignment */
+
+.bookmarks-page {
+    padding: 5px 0;
+}
+
+.bookmarks-page > h2 {
+    color: #111;
+    font-size: 15px;
+}
+
+.bookmark-card {
+    min-height: 45px;
+    border: 1px solid #aaa;
+    border-radius: 5px;
+    box-shadow: none;
+    padding: 0;
+}
+
+/* Admin alignment */
+
+.admin-dashboard,
+.manage-notices,
+.manage-users,
+.my-notices {
+    padding: 5px 0;
+}
+
+.admin-dashboard > h2,
+.manage-notices > h2,
+.manage-users > h2 {
+    color: #111;
+    font-size: 16px;
+}
+
+.admin-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 520px;
+    gap: 8px;
+    margin: 10px 0 18px;
+}
+
+.admin-card {
+    min-height: 82px;
+    border: 1px solid #aaa;
+    border-radius: 5px;
+    box-shadow: none;
+}
+
+.admin-card h3 {
+    color: #111;
+    font-size: 23px;
+}
+
+.admin-card p {
+    font-size: 10px;
+}
+
+.admin-tabs {
+    margin: 12px 0;
+    gap: 10px;
+}
+
+.admin-tabs button {
+    min-width: 100px;
+    min-height: 32px;
+    border: 1px solid #aaa;
+    color: #111;
+    background: #fff;
+}
+
+.user-controls {
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.user-controls select,
+.user-controls input {
+    min-height: 28px;
+    height: 28px;
+    border-radius: 14px;
+    font-size: 10px;
+}
+
+/* Tables */
+
+.table-wrapper,
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 0;
+    border-radius: 0;
+}
+
+table {
+    font-size: 10px;
+}
+
+th {
+    padding: 7px 9px;
+    font-size: 10px;
+}
+
+td {
+    padding: 6px 9px;
+    font-size: 10px;
+}
+
+/* Comments */
+
+.comments {
+    margin: 10px -18px 0;
+    border: 0;
+    border-radius: 0;
+    background: #d9d9d9;
+    box-shadow: none;
+}
+
+/* Notice alignment */
+
+.notice-body {
+    grid-template-columns:
+        minmax(150px, .9fr)
+        minmax(0, 1.1fr);
+    gap: 14px;
+}
+
+.notice-photo,
+.notice-photo img {
+    min-height: 125px;
+    height: 125px;
+}
+
+.back-link {
+    display: inline-block;
+    margin: 4px 0 8px;
+    font-size: 10px;
+}
+
+/* Avatar */
+
+.avatar-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border: 2px solid #111;
+    border-radius: 50%;
+    color: #111;
+    background: #fff;
+    font-size: 23px;
+}
+
+.profile-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 110px;
+    height: 110px;
+    border: 8px solid #d9d9d9;
+    border-radius: 50%;
+    color: #111;
+    background: #eee;
+    font-size: 65px;
+}
+
+@media (max-width: 760px) {
+    .profile-placeholder {
+        width: 78px;
+        height: 78px;
+        font-size: 45px;
+    }
+}
