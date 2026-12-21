@@ -1,41 +1,140 @@
-/* =====================================================
-   CAMPUS NOTICE BOARD SYSTEM (CNBS)
-   Responsive stylesheet
-   Load this file after style.css
-   ===================================================== */
+@media (max-width: 760px) {
 
-/* Responsive tablet */
+    .dashboard,
+    .dashboard-container {
+        display: flex;
+        flex-direction: column;
+    }
 
-@media (max-width: 900px) {
-    :root { --sidebar-width: 205px; }
-    .main-content { padding: 24px; }
-    .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
-    .calendar { min-height: 220px; }
-    .notice-body { grid-template-columns: 1fr 1fr; }
+    .sidebar {
+        width: 100%;
+        min-width: 0;
+        min-height: auto;
+        flex: 0 0 auto;
+        padding: 8px 0;
+    }
+
+    .sidebar h2 {
+        margin-bottom: 5px;
+    }
+
+    .user-info {
+        padding: 5px 14px 8px;
+        margin-bottom: 4px;
+    }
+
+    .sidebar nav {
+        display: flex;
+        flex-direction: row;
+        gap: 3px;
+        overflow-x: auto;
+        padding: 4px 7px;
+    }
+
+    .sidebar nav a {
+        flex: 0 0 auto;
+        min-height: 30px;
+        margin: 0;
+        border-radius: 5px;
+        white-space: nowrap;
+    }
+
+    .main-content {
+        width: 100%;
+        padding: 0 12px 20px;
+    }
+
+    .topbar {
+        height: 40px;
+        min-height: 40px;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .calendar {
+        min-height: 175px;
+    }
+
+    .notice-body {
+        grid-template-columns: 1fr;
+    }
+
+    .notice-photo,
+    .notice-photo img {
+        height: 160px;
+        min-height: 160px;
+    }
+
+    .comments {
+        margin-left: -12px;
+        margin-right: -12px;
+    }
+
+    .profile-container {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .profile-picture {
+        flex-direction: row;
+        justify-content: flex-start;
+    }
+
+    .profile-picture img {
+        width: 78px;
+        height: 78px;
+    }
+
+    .admin-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .user-controls input {
+        flex-basis: 100%;
+    }
+
+    .table-wrapper,
+    .table-container {
+        overflow-x: auto;
+    }
+
+    table {
+        min-width: 520px;
+    }
+
+    .auth-header {
+        padding: 0 12px;
+    }
+
+    .auth-container {
+        margin-top: 28px;
+    }
 }
 
-/* Responsive mobile */
-@media (max-width: 650px) {
-    .dashboard, .dashboard-container { flex-direction: column; }
-    .sidebar { width: 100%; min-width: 0; min-height: auto; flex: 0 0 auto; padding: 12px 14px; }
-    .sidebar h2 { margin: 0 0 8px; padding: 4px 8px; font-size: 21px; }
-    .user-info { display: none; }
-    .sidebar nav { flex-direction: row; gap: 4px; overflow-x: auto; padding-bottom: 3px; }
-    .sidebar nav a { flex: 0 0 auto; padding: 10px 12px; white-space: nowrap; font-size: 12px; }
-    .main-content { width: 100%; padding: 18px 14px 30px; }
-    .topbar { margin-bottom: 20px; }
-    .topbar input { width: min(250px, 70%); }
-    .dashboard-grid, .notice-body { grid-template-columns: 1fr; }
-    .notice-photo, .notice-photo img { min-height: 190px; }
-    .notice-heading { align-items: flex-start; flex-direction: column; }
-    .admin-grid, .bookmarks-grid { grid-template-columns: 1fr; }
-    .auth-container { margin: 28px auto; padding: 25px 20px; }
-    .auth-header { padding: 14px 18px; }
-    .auth-header p { font-size: 12px; }
-    .comments form { align-items: stretch; flex-direction: column; }
-    .search-filters select, .user-controls select { width: 100%; flex: 1 1 100%; }
-    .search-bar { align-items: stretch; }
-    .profile-container { padding: 18px; }
-    .bookmark-card { align-items: flex-start; }
-    table { min-width: 620px; }
+@media (min-width: 761px) and (max-width: 1000px) {
+
+    :root {
+        --sidebar-width: 190px;
+    }
+
+    .sidebar {
+        flex-basis: 190px;
+        width: 190px;
+        min-width: 190px;
+    }
+
+    .main-content {
+        width: calc(100% - 190px);
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .dashboard-grid {
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(150px, .85fr);
+    }
 }
