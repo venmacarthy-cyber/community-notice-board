@@ -1,9 +1,24 @@
 <?php
 /* ============================================================================
- * READ (INITIAL LOAD) - Database Connection & Notices Query
- * Connects to MySQL and fetches all notices ordered from newest to oldest.
+ * READ (INITIAL LOAD) - Session, Auth Flags, CSRF Token & Notices Query
  * ============================================================================ */
 require_once 'includes/database.php';
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Temporary local test session for admin_master (user_id = 1, role = 'admin')
+// Remove these two lines once login.php sets $_SESSION['user_id'] and $_SESSION['role']
+$_SESSION['user_id'] = $_SESSION['user_id'] ?? 1;
+$_SESSION['role'] = $_SESSION['role'] ?? 'admin';
+
+$isLoggedIn = !empty($_SESSION['user_id']);
+$isAdmin = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
+
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
 
 $sql = "SELECT notice_id, title, content, priority, created_at FROM notices ORDER BY created_at DESC";
 $result = $conn->query($sql);
@@ -18,83 +33,97 @@ $result = $conn->query($sql);
     <?php
     /* ========================================================================
      * FORM SUBMISSION HANDLER (DELETE / UPDATE / CREATE)
-     * Checks which action was submitted via POST and runs a prepared statement.
+     * Checks admin permission and CSRF token via POST before running SQL.
      * ======================================================================== */
-    require_once 'includes/database.php';
-
     $message = '';
 
+    if (!$isAdmin && ($_SERVER['REQUEST_METHOD'] === 'POST' || isset($_GET['delete_id']))) {
+        $message = 'Administrator access is required to create, update, or delete notices.';
+    }
+
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        // DELETE: Removes a notice by its notice_id when the Delete button is clicked
-        if (isset($_POST['delete_id'])) {
-            $deleteId = (int) $_POST['delete_id'];
+        if ($isAdmin) {
+            $submittedToken = $_POST['csrf_token'] ?? '';
+            $sessionToken = $_SESSION['csrf_token'] ?? '';
 
-            if ($deleteId > 0) {
-                $stmt = $conn->prepare("DELETE FROM notices WHERE notice_id = ?");
-                $stmt->bind_param("i", $deleteId);
-
-                if ($stmt->execute()) {
-                    header("Location: index.php");
-                    exit;
-                } else {
-                    $message = 'Could not delete notice: ' . htmlspecialchars($stmt->error);
-                }
-                $stmt->close();
-            }
-
-        // UPDATE: Saves edits to an existing notice using its hidden update_id
-        } elseif (isset($_POST['update_id'])) {
-            $updateId = (int) $_POST['update_id'];
-            $title = trim($_POST['title'] ?? '');
-            $priority = $_POST['priority'] ?? 'Medium';
-            $content = trim($_POST['content'] ?? '');
-
-            // Restrict priority to allowed enum values
-            $allowedPriorities = ['High', 'Medium', 'Low'];
-            if (!in_array($priority, $allowedPriorities, true)) {
-                $priority = 'Medium';
-            }
-
-            if ($updateId <= 0 || $title === '' || $content === '') {
-                $message = 'Please fill in both a title and content.';
+            if (!is_string($submittedToken) || $sessionToken === '' || !hash_equals($sessionToken, $submittedToken)) {
+                $message = 'Invalid security token. Please refresh the page and try again.';
             } else {
-                $stmt = $conn->prepare("UPDATE notices SET title = ?, content = ?, priority = ? WHERE notice_id = ?");
-                $stmt->bind_param("sssi", $title, $content, $priority, $updateId);
+                // DELETE: Removes a notice by its notice_id when the Delete button is clicked
+                if (isset($_POST['delete_id'])) {
+                    $deleteId = (int) $_POST['delete_id'];
 
-                if ($stmt->execute()) {
-                    header("Location: index.php");
-                    exit;
+                    if ($deleteId > 0) {
+                        $stmt = $conn->prepare("DELETE FROM notices WHERE notice_id = ?");
+                        $stmt->bind_param("i", $deleteId);
+
+                        if ($stmt->execute()) {
+                            header("Location: index.php");
+                            exit;
+                        } else {
+                            $message = 'Could not delete notice: ' . htmlspecialchars($stmt->error);
+                        }
+                        $stmt->close();
+                    }
+
+                // UPDATE: Saves edits to an existing notice using its hidden update_id
+                } elseif (isset($_POST['update_id'])) {
+                    $updateId = (int) $_POST['update_id'];
+                    $title = trim($_POST['title'] ?? '');
+                    $priority = $_POST['priority'] ?? 'Medium';
+                    $content = trim($_POST['content'] ?? '');
+
+                    // Restrict priority to allowed enum values
+                    $allowedPriorities = ['High', 'Medium', 'Low'];
+                    if (!in_array($priority, $allowedPriorities, true)) {
+                        $priority = 'Medium';
+                    }
+
+                    if ($updateId <= 0 || $title === '' || $content === '') {
+                        $message = 'Please fill in both a title and content.';
+                    } else {
+                        $stmt = $conn->prepare("UPDATE notices SET title = ?, content = ?, priority = ? WHERE notice_id = ?");
+                        $stmt->bind_param("sssi", $title, $content, $priority, $updateId);
+
+                        if ($stmt->execute()) {
+                            header("Location: index.php");
+                            exit;
+                        } else {
+                            $message = 'Could not update notice: ' . htmlspecialchars($stmt->error);
+                        }
+                        $stmt->close();
+                    }
+
+                // CREATE: Inserts a brand-new notice into the notices table
                 } else {
-                    $message = 'Could not update notice: ' . htmlspecialchars($stmt->error);
+                    $title = trim($_POST['title'] ?? '');
+                    $priority = $_POST['priority'] ?? 'Medium';
+                    $content = trim($_POST['content'] ?? '');
+
+                    // Restrict priority to allowed enum values
+                    $allowedPriorities = ['High', 'Medium', 'Low'];
+                    if (!in_array($priority, $allowedPriorities, true)) {
+                        $priority = 'Medium';
+                    }
+
+                    if ($title === '' || $content === '') {
+                        $message = 'Please fill in both a title and content.';
+                    } else {
+                        $category_id = 4; // 'General' (valid category_id = 4 from categories table)
+                        $userid = (int) ($_SESSION['user_id'] ?? 1);
+
+                        $stmt = $conn->prepare("INSERT INTO notices (title, content, category_id, priority, user_id) VALUES (?, ?, ?, ?, ?)");
+                        $stmt->bind_param("ssisi", $title, $content, $category_id, $priority, $userid);
+
+                        if ($stmt->execute()) {
+                            header("Location: index.php");
+                            exit;
+                        } else {
+                            $message = 'Could not save notice: ' . htmlspecialchars($stmt->error);
+                        }
+                        $stmt->close();
+                    }
                 }
-                $stmt->close();
-            }
-
-        // CREATE: Inserts a brand-new notice into the notices table
-        } else {
-            $title = trim($_POST['title'] ?? '');
-            $priority = $_POST['priority'] ?? 'Medium';
-            $content = trim($_POST['content'] ?? '');
-
-            // Restrict priority to allowed enum values
-            $allowedPriorities = ['High', 'Medium', 'Low'];
-            if (!in_array($priority, $allowedPriorities, true)) {
-                $priority = 'Medium';
-            }
-
-            if ($title === '' || $content === '') {
-                $message = 'Please fill in both a title and content.';
-            } else {
-                $stmt = $conn->prepare("INSERT INTO notices (title, content, priority) VALUES (?, ?, ?)");
-                $stmt->bind_param("sss", $title, $content, $priority);
-
-                if ($stmt->execute()) {
-                    header("Location: index.php");
-                    exit;
-                } else {
-                    $message = 'Could not save notice: ' . htmlspecialchars($stmt->error);
-                }
-                $stmt->close();
             }
         }
     }
@@ -132,6 +161,7 @@ $result = $conn->query($sql);
 
     <!-- CREATE / UPDATE FORM: Handles both publishing a new notice and saving edits -->
     <form method="POST" action="index.php" style="margin-bottom: 24px; padding: 12px; border: 1px solid #ddd;">
+        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
         <?php if ($editingNotice): ?>
             <input type="hidden" name="update_id" value="<?php echo (int) $editingNotice['notice_id']; ?>">
         <?php endif; ?>
@@ -174,6 +204,7 @@ $result = $conn->query($sql);
 
                     <!-- Delete form: sends notice_id via POST to remove this notice -->
                     <form method="POST" action="index.php" style="margin: 0;" onsubmit="return confirm('Delete this notice?');">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                         <input type="hidden" name="delete_id" value="<?php echo (int) $row['notice_id']; ?>">
                         <button type="submit">Delete</button>
                     </form>
