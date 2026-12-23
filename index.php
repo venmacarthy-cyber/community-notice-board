@@ -215,4 +215,4 @@ $result = $conn->query($sql);
         <p>No notices found yet.</p>
     <?php endif; ?>
 </body>
-</html>
+</html> 
