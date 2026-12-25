@@ -10,9 +10,9 @@
 <form action="register.php"
 method="POST">
 
-<label>Full Name:</label>
+<label>Username:</label>
 <input type="text"
-name="fullname" required>
+name="username" required>
 
 <br><br>
 
