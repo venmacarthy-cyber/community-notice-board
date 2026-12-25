@@ -3,7 +3,7 @@
 $host    = "localhost";
 $dbname  = "cnbs_db";
 $user    = "root";
-$pass    = " ";
+$pass    = "";
 $charset = "utf8mb4";
 
 $dsn = "mysql:host=$host;dbname=$dbname;charset=$charset";

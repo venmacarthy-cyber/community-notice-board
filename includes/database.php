@@ -2,7 +2,7 @@
 // Database settings
 $host = "localhost";
 $user = "root";
-$pass = " "; // XAMPP 默认密码为空
+$pass = ""; // XAMPP 默认密码为空
 $dbname = "cnbs_db";
 $charset = "utf8mb4";
 
@@ -19,5 +19,5 @@ try {
     $pdo = new PDO($dsn, $user, $pass, $options);
 } catch (PDOException $e) {
     error_log($e->getMessage());
-    die("Database connection failed.");
+    die("Database connection failed: " .$e->getMessage());
 }
