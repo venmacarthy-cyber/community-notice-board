@@ -1,10 +1,10 @@
 <?php
 // Database settings
-$host    = 'localhost';
-$dbname  = 'Community_Notice_Board';
-$user    = 'your_username';
-$pass    = 'your_password';
-$charset = 'utf8mb4';
+$host    = "localhost";
+$dbname  = "cnbs_db";
+$user    = "root";
+$pass    = " ";
+$charset = "utf8mb4";
 
 $dsn = "mysql:host=$host;dbname=$dbname;charset=$charset";
 
@@ -15,7 +15,7 @@ $options = [
 ];
 
 try {
-    $pdo = new PDO($dsn, $user, $pass, $options);
+    $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=$charset", $user, $pass, $options);
 } catch (PDOException $e) {
     // Don't show details to users in production
     error_log($e->getMessage());
