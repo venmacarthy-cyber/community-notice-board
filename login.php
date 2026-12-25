@@ -1,6 +1,6 @@
 <?php
 session_start();
-include 'db.php';
+include 'includes/database.php';
 $error ="";
 
 
@@ -65,7 +65,7 @@ name="email" required>
 <label>Password:</label>
 <input type="password"
 name="password" required>
-$hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+password_verify($password, $user['password'])
 
 <br><br>
 
