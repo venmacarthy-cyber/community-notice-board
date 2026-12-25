@@ -1,47 +1,37 @@
 <?php
 session_start();
-include 'includes/database.php';
-$error ="";
+require_once __DIR__ . '/includes/database.php';
 
+$error = '';
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $email = strtolower(trim($_POST['email'] ?? ''));
+    $password = $_POST['password'] ?? '';
 
-    $login = $_POST['username'];
-    $password = $_POST['password'];
+    if ($email === '' || $password === '') {
+        $error = 'Please enter both email and password.';
+    } else {
+        $stmt = $pdo->prepare(
+            'SELECT id, fullname, email, password
+             FROM users
+             WHERE email = :email
+             LIMIT 1'
+        );
+        $stmt->execute(['email' => $email]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    $sql = "SELECT * FROM users
-            WHERE username = ? OR email = ?
-            LIMIT 1";
+        if ($user && password_verify($password, $user['password'])) {
+            session_regenerate_id(true);
+            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['fullname'] = $user['fullname'];
+            $_SESSION['email'] = $user['email'];
 
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("ss", $login, $login);
-    $stmt->execute();
-
-    $result = $stmt->get_result();
-
-    if ($result->num_rows == 1) {
-
-        $user = $result->fetch_assoc();
-
-        if (password_verify($password, $user['password'])
-            && $user['status'] == 'active') {
-
-            $_SESSION['user_id'] = $user['user_id'];
-            $_SESSION['username'] = $user['username'];
-            $_SESSION['role'] = $user['role'];
-
-            header("Location: admin/dashboard.php");
-            exit();
-
-        } else {
-            $error = "Incorrect password or inactive account.";
+            header('Location: dashboard.php');
+            exit;
         }
 
-    } else {
-        $error = "User not found.";
+        $error = 'Invalid email or password.';
     }
-
-    $stmt->close();
 }
 ?>
 <!DOCTYPE html>
@@ -53,29 +43,23 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
 <h2>User Login</h2>
 
-<form action="login.php"
-method="POST">
+<?php if ($error !== ''): ?>
+    <p style="color: red;"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
+<?php endif; ?>
 
-<label>Email:</label>
-<input type="email"
-name="email" required>
+<form action="login.php" method="POST">
+    <label>Email:</label>
+    <input type="email" name="email" required>
+    <br><br>
 
-<br><br>
+    <label>Password:</label>
+    <input type="password" name="password" required>
+    <br><br>
 
-<label>Password:</label>
-<input type="password"
-name="password" required>
-password_verify($password, $user['password'])
-
-<br><br>
-
-<button type="submit"
-name="login">
-    Login
-</button>
+    <button type="submit" name="login">Login</button>
 </form>
-<p>Don't have an account?
-<a href="register.php">Register here </a></p>
+
+<p>Don't have an account? <a href="register.php">Register here</a></p>
 
 </body>
 </html>
