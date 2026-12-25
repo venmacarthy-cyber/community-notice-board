@@ -5,8 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CNBS - Edit Profile</title>
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/responsive.css">
 </head>
 <body>
 <div class="dashboard">
@@ -15,13 +15,13 @@
 <div class="user-info">
 <div class="avatar-icon" aria-hidden="true">♙</div>
 <span>User</span>
-<a href="profile.html">Edit Profile</a>
+<a href="profile.php">Edit Profile</a>
 </div>
 <nav>
-<a href="index.html">Home</a>
-<a href="my-notices.html">My Notices</a>
-<a href="bookmarks.html">Bookmarks</a>
-<a href="admin.html">Admin Portal</a>
+<a href="../index.php">Home</a>
+<a href="my-notices.php">My Notices</a>
+<a href="bookmarks.php">Bookmarks</a>
+<a href="../admin/dashboard.php">Admin Portal</a>
 </nav>
 </aside>
 <main class="main-content">
@@ -35,7 +35,6 @@
 <input type="text" name="username" placeholder="Username">
 <label>Email</label>
 <input type="email" name="email" placeholder="Email">
-</select>
 <label>Bio</label>
 <textarea name="bio"></textarea>
 <button type="submit">Update profile</button>
@@ -47,7 +46,7 @@
 </section>
 </main>
 </div>
-<script src="assets/js/main.js"></script>
-<script src="assets/js/ajax.js"></script>
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/ajax.js"></script>
 </body>
 </html>

@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CNBS - Homepage</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
 </head>
 <body>
 
@@ -18,14 +18,14 @@
         <div class="user-info">
             <div class="avatar-icon" aria-hidden="true">♙</div>
             <span>User</span>
-            <a href="profile.html">Edit Profile</a>
+            <a href="user/profile.php">Edit Profile</a>
         </div>
 
         <nav>
-            <a class="active" href="index.html">Home</a>
-            <a href="my-notices.html">My Notices</a>
-            <a href="bookmarks.html">Bookmarks</a>
-            <a href="admin.html">Admin Portal</a>
+            <a class="active" href="index.php">Home</a>
+            <a href="user/my-notices.php">My Notices</a>
+            <a href="user/bookmarks.php">Bookmarks</a>
+            <a href="admin/dashboard.php">Admin Portal</a>
         </nav>
     </aside>
 
