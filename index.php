@@ -8,10 +8,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Temporary local test session for admin_master (user_id = 1, role = 'admin')
-// Remove these two lines once login.php sets $_SESSION['user_id'] and $_SESSION['role']
-$_SESSION['user_id'] = $_SESSION['user_id'] ?? 1;
-$_SESSION['role'] = $_SESSION['role'] ?? 'admin';
+
 
 $isLoggedIn = !empty($_SESSION['user_id']);
 $isAdmin = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
