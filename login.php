@@ -6,7 +6,7 @@ $error ="";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
-    $login = $_POST['email'];
+    $login = $_POST['username'];
     $password = $_POST['password'];
 
     $sql = "SELECT * FROM users
@@ -30,7 +30,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $_SESSION['username'] = $user['username'];
             $_SESSION['role'] = $user['role'];
 
-            header("Location: index.php");
+            header("Location: admin/dashboard.php");
             exit();
 
         } else {
@@ -65,6 +65,7 @@ name="email" required>
 <label>Password:</label>
 <input type="password"
 name="password" required>
+password_verify($password, $user['password'])
 
 <br><br>
 
