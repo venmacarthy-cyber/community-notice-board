@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Please enter both email and password.';
     } else {
         $stmt = $pdo->prepare(
-            'SELECT id, fullname, email, password
+            'SELECT user_id, username, email, password
              FROM users
              WHERE email = :email
              LIMIT 1'
@@ -22,11 +22,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($user && password_verify($password, $user['password'])) {
             session_regenerate_id(true);
-            $_SESSION['user_id'] = $user['id'];
-            $_SESSION['fullname'] = $user['fullname'];
+            $_SESSION['user_id'] = $user['user_id'];
+            $_SESSION['username'] = $user['username'];
             $_SESSION['email'] = $user['email'];
 
-            header('Location: dashboard.php');
+            header('Location: admin/dashboard.php');
             exit;
         }
 
