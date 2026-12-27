@@ -1,4 +1,26 @@
 
+<?php
+/* ============================================================================
+ * READ (INITIAL LOAD) - Session, Auth Flags, CSRF Token & Notices Query
+ * ============================================================================ */
+require_once 'includes/database.php';
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+
+
+$isLoggedIn = !empty($_SESSION['user_id']);
+$isAdmin = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
+
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
+$sql = "SELECT notice_id, title, content, priority, created_at FROM notices ORDER BY created_at DESC";
+$result = $conn->query($sql);
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
