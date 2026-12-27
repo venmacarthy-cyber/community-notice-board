@@ -1287,3 +1287,7 @@ td {
         font-size: 45px;
     }
 }
+
+.comments form[hidden] {
+    display: none;
+}
