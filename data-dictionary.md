@@ -197,6 +197,9 @@ The database uses a relational model centered around `users`, `notices`, and `ca
 ---
 
 ## 8. Entity Relationship Diagram (ERD)
+An entity relationship diagram (ERD) is used to give a visual picture of what a database looks like. It shows the structure of the various tables (entities) and how they relate to one another. The attributes, primary key, foreign key and type of relationship (one-to-many for example) for each table is shown. This allows the developer, dba and other interested parties to see the flow of the data without having to go through the actual sql code. An ERD can help avoid mistakes in the design of a database and gives guidance to the developer when writing queries or adding functionality to an application. Everyone on the team understands what the database does.
+<img width="1354" height="832" alt="image" src="https://github.com/user-attachments/assets/f7d80593-af07-49c5-801d-8e9728443ae4" />
+
 
 ## 9. Conclusion
 The `cnbs_db` database provides a clean, normalized relational structure tailored for a Community Notice Board System. By organizing core entities (`users`, `notices`, `categories`) alongside supporting interaction and tracking tables (`comments`, `bookmarks`, `attachments`, `notifications`, `user_notice_views`, `audit_logs`, `settings`) and enforcing referential integrity via `InnoDB` foreign keys with `ON DELETE CASCADE`, the schema ensures reliable data management and scalability.
