@@ -6,7 +6,9 @@
 
 const CNBSAjax = {
 
-    /* 1. MAIN REQUEST FUNCTION */
+    /* =====================================
+       1. MAIN REQUEST FUNCTION
+    ===================================== */
 
     async request(url, options = {}) {
 
@@ -16,7 +18,7 @@ const CNBSAjax = {
                 ...options.headers
             };
 
-            // Add CSRF token if provided by the PHP application.
+            // Add CSRF token if the PHP application provides one.
             const csrfToken = document.querySelector(
                 'meta[name="csrf-token"]'
             )?.getAttribute("content");
@@ -40,6 +42,8 @@ const CNBSAjax = {
             }
 
             const response = await fetch(url, config);
+
+            // Read response as text first so empty responses are supported.
             const responseText = await response.text();
 
             let result = null;
@@ -75,7 +79,11 @@ const CNBSAjax = {
         }
     },
 
-    /* 2. GET REQUEST */
+
+    /* =====================================
+       2. GET REQUEST
+       Retrieve data from PHP
+    ===================================== */
 
     get(url) {
         return this.request(url, {
@@ -83,7 +91,11 @@ const CNBSAjax = {
         });
     },
 
-    /* 3. POST REQUEST */
+
+    /* =====================================
+       3. POST REQUEST
+       Submit new information
+    ===================================== */
 
     post(url, data) {
         return this.request(url, {
@@ -92,7 +104,11 @@ const CNBSAjax = {
         });
     },
 
-    /* 4. PUT REQUEST */
+
+    /* =====================================
+       4. PUT REQUEST
+       Update existing information
+    ===================================== */
 
     put(url, data) {
         return this.request(url, {
@@ -101,7 +117,11 @@ const CNBSAjax = {
         });
     },
 
-    /* 5. DELETE REQUEST */
+
+    /* =====================================
+       5. DELETE REQUEST
+       Delete existing information
+    ===================================== */
 
     delete(url) {
         return this.request(url, {
@@ -109,7 +129,11 @@ const CNBSAjax = {
         });
     },
 
-    /* 6. FORM DATA REQUEST */
+
+    /* =====================================
+       6. FORM DATA REQUEST
+       Supports file uploads
+    ===================================== */
 
     upload(url, formData, method = "POST") {
         return this.request(url, {
@@ -120,7 +144,10 @@ const CNBSAjax = {
 
 };
 
-/* 7. MAKE AJAX AVAILABLE GLOBALLY */
+
+/* =========================================
+   7. MAKE AJAX AVAILABLE GLOBALLY
+========================================= */
 
 window.CNBSAjax = CNBSAjax;
 
