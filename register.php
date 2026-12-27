@@ -1,8 +1,9 @@
 <?php
 session_start();
 
-require_once 'includes/database.php';
+require_once __DIR__ . '/includes/database.php';
 
+// Create CSRF token
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
@@ -10,86 +11,152 @@ if (empty($_SESSION['csrf_token'])) {
 $message = $_SESSION['flash_message'] ?? '';
 unset($_SESSION['flash_message']);
 
+// Process registration
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
     $token = $_POST['csrf_token'] ?? '';
-    $fullname = trim($_POST['fullname'] ?? '');
+    $username = trim($_POST['username'] ?? '');
     $email = strtolower(trim($_POST['email'] ?? ''));
     $password = $_POST['password'] ?? '';
-    $confirm_password = $_POST['confirm_password'] ?? '';
+    $confirmPassword = $_POST['confirmPassword'] ?? '';
 
     if (!hash_equals($_SESSION['csrf_token'], $token)) {
-        $message = 'Invalid request. Please refresh and try again.';
-    } elseif ($fullname === '' || $email === '') {
-        $message = 'Full name and email are required.';
+        $message = 'Invalid request. Please refresh the page.';
+    } elseif ($username === '' || $email === '') {
+        $message = 'Username and email are required.';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $message = 'Please enter a valid email address.';
-    } elseif (mb_strlen($password) < 8) {
+    } elseif (strlen($password) < 8) {
         $message = 'Password must be at least 8 characters.';
-    } elseif ($password !== $confirm_password) {
+    } elseif ($password !== $confirmPassword) {
         $message = 'Passwords do not match.';
     } else {
         try {
-            $check = $pdo->prepare('SELECT id FROM users WHERE email = ?');
+            $check = $pdo->prepare(
+                'SELECT user_id FROM users WHERE email = ? LIMIT 1'
+            );
             $check->execute([$email]);
 
             if ($check->fetch()) {
                 $message = 'Email is already registered.';
             } else {
-                $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+                $hashedPassword = password_hash(
+                    $password,
+                    PASSWORD_DEFAULT
+                );
 
                 $stmt = $pdo->prepare(
-                    'INSERT INTO users (fullname, email, password) VALUES (?, ?, ?)'
+                    'INSERT INTO users (username, email, password)
+                     VALUES (?, ?, ?)'
                 );
-                $stmt->execute([$fullname, $email, $hashed_password]);
 
-                $_SESSION['flash_message'] = 'Registration successful! You can now login.';
+                $stmt->execute([
+                    $username,
+                    $email,
+                    $hashedPassword
+                ]);
+
+                $_SESSION['flash_message'] =
+                    'Registration successful! You can now log in.';
+
                 header('Location: register.php');
                 exit;
             }
+
         } catch (PDOException $e) {
-            if ($e->getCode() === '23000') {
-                $message = 'Email is already registered.';
-            } else {
-                $message = 'Something went wrong. Please try again later.';
-            }
+            $message = 'Registration failed. Please try again.';
         }
     }
 }
 ?>
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-    <title>Register</title>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>CNBS - Register</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
 </head>
-<body>
 
-<h2>Create Account</h2>
+<body class="auth-page">
 
-<?php if ($message !== ''): ?>
-    <p><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
-<?php endif; ?>
+    <header class="auth-header">
 
-<form action="register.php" method="POST">
-    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+        <h2>CNBS</h2>
 
-    <label>Full Name:</label>
-    <input type="text" name="fullname" required>
-    <br><br>
+        <p>
+            Already have an account?
+            <a href="login.php">Log In</a>
+        </p>
 
-    <label>Email:</label>
-    <input type="email" name="email" required>
-    <br><br>
+    </header>
 
-    <label>Password:</label>
-    <input type="password" name="password" required>
-    <br><br>
+    <main class="auth-container">
 
-    <label>Confirm Password:</label>
-    <input type="password" name="confirm_password" required>
-    <br><br>
+        <h1>Create Account</h1>
 
-    <button type="submit" name="register">Register</button>
-</form>
+        <p>Join our Community!</p>
+
+        <?php if ($message !== ''): ?>
+            <p>
+                <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
+            </p>
+        <?php endif; ?>
+
+        <form id="registerForm"
+              action="register.php"
+              method="POST">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+            >
+
+            <input
+                type="text"
+                name="username"
+                placeholder="Username"
+                required
+            >
+
+            <input
+                type="email"
+                name="email"
+                placeholder="Email"
+                required
+            >
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Password"
+                required
+            >
+
+            <input
+                type="password"
+                name="confirmPassword"
+                placeholder="Confirm Password"
+                required
+            >
+
+            <button type="submit" name="register">
+                Register
+            </button>
+
+        </form>
+
+    </main>
+
+    <script src="assets/js/ajax.js"></script>
+    <script src="assets/js/main.js"></script>
 
 </body>
 </html>
