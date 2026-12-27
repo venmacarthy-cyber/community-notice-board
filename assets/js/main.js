@@ -353,7 +353,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (submitButton) {
                 submitButton.disabled = false;
-                submitButton.textContent = "Post Comment";
+                submitButton.textContent = "Post";
             }
 
         }
@@ -425,41 +425,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
             commentsList.replaceChildren();
 
-            // Display oldest comments first.
-            [...result.comments].reverse().forEach(comment => {
-
-                addComment(comment);
-
-            });
-
-        } catch (error) {
-
-            console.error("Unable to load comments:", error);
-
-            showMessage(
-                "Unable to load existing comments.",
-                "error"
-            );
-
-        }
-
-    }
-   
-    // LOAD EXISTING COMMENTS
-    async function loadComments() {
-
-        try {
-
-            const result = await CNBSAjax.get(endpoint);
-
-            if (!Array.isArray(result?.comments)) {
-                throw new Error("Invalid comments response.");
-            }
-
-            commentsList.replaceChildren();
-
-            // Display oldest comments first.
-            [...result.comments].reverse().forEach(comment => {
+            // Server sends oldest first; prepend puts newest on top.
+            result.comments.forEach(comment => {
 
                 addComment(comment);
 
