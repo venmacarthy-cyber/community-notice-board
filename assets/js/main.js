@@ -333,9 +333,11 @@ document.addEventListener("DOMContentLoaded", function () {
             });
 
             // Add returned comment to the page.
-            if (result.comment) {
-                addComment(result.comment);
-            }
+           if (result.comment && result.comment.id) {
+               addComment(result.comment);} 
+          else {
+              throw new Error("Invalid comment response from server.");
+               }
 
             input.value = "";
 
@@ -364,7 +366,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const card = document.createElement("div");
 
-        card.className = "comment-card";
+        card.className = "comment comment-card";
         card.dataset.commentId = comment.id;
 
         const header = document.createElement("div");
@@ -377,6 +379,7 @@ document.addEventListener("DOMContentLoaded", function () {
         date.textContent = comment.date || "";
 
         const content = document.createElement("p");
+        content.className = "comment-text";
         content.textContent = comment.comment || "";
 
         const actions = document.createElement("div");
@@ -409,6 +412,77 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
+    // LOAD EXISTING COMMENTS
+    async function loadComments() {
+
+        try {
+
+            const result = await CNBSAjax.get(endpoint);
+
+            if (!Array.isArray(result?.comments)) {
+                throw new Error("Invalid comments response.");
+            }
+
+            commentsList.replaceChildren();
+
+            // Display oldest comments first.
+            [...result.comments].reverse().forEach(comment => {
+
+                addComment(comment);
+
+            });
+
+        } catch (error) {
+
+            console.error("Unable to load comments:", error);
+
+            showMessage(
+                "Unable to load existing comments.",
+                "error"
+            );
+
+        }
+
+    }
+   
+    // LOAD EXISTING COMMENTS
+    async function loadComments() {
+
+        try {
+
+            const result = await CNBSAjax.get(endpoint);
+
+            if (!Array.isArray(result?.comments)) {
+                throw new Error("Invalid comments response.");
+            }
+
+            commentsList.replaceChildren();
+
+            // Display oldest comments first.
+            [...result.comments].reverse().forEach(comment => {
+
+                addComment(comment);
+
+            });
+
+        } catch (error) {
+
+            console.error("Unable to load comments:", error);
+
+            showMessage(
+                "Unable to load existing comments.",
+                "error"
+            );
+
+        }
+
+    }
+
+    // Load comments automatically when the notice page opens.
+    loadComments();
+
+
+
     // EDIT AND DELETE COMMENT
     commentsList.addEventListener("click", async function (event) {
 
@@ -421,7 +495,7 @@ document.addEventListener("DOMContentLoaded", function () {
         // EDIT COMMENT
         if (event.target.classList.contains("edit-comment")) {
 
-            const paragraph = card.querySelector("p");
+            const paragraph = card.querySelector(".comment-text");
 
             const updatedComment = prompt(
                 "Edit your comment:",
@@ -777,7 +851,5 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     console.log("CNBS Admin JavaScript loaded.");
-
-});
 
 });
