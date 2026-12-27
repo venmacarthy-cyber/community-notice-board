@@ -1,12 +1,19 @@
-
+<?php
+session_start();
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+$noticeId = (int) ($_GET['id'] ?? 0);
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?= $_SESSION['csrf_token'] ?>">
     <title>CNBS - Notice Details</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
 </head>
 
 <body>
@@ -19,14 +26,14 @@
         <div class="user-info">
             <div class="avatar-icon" aria-hidden="true">♙</div>
             <span>User</span>
-            <a href="profile.html">Edit Profile</a>
+            <a href="user/profile.php">Edit Profile</a>
         </div>
 
         <nav>
-            <a href="index.html">Home</a>
-            <a href="my-notices.html">My Notices</a>
-            <a href="bookmarks.html">Bookmarks</a>
-            <a href="admin.html">Admin Portal</a>
+            <a href="index.php">Home</a>
+            <a href="user/my-notices.php">My Notices</a>
+            <a href="user/bookmarks.php">Bookmarks</a>
+            <a href="admin/dashboard.php">Admin Portal</a>
         </nav>
     </aside>
 
@@ -37,7 +44,7 @@
             <input type="search" placeholder="Search">
         </header>
 
-        <a href="index.html" class="back-link">← Back to Notices</a>
+        <a href="index.php" class="back-link">← Back to Notices</a>
 
         <section class="notice-detail">
 
@@ -68,28 +75,25 @@
 
                 <h2>Comments</h2>
 
-                <div class="comment">
-                    <strong>User 1</strong>
-                    <p>Comment here.</p>
-                    <small>Date and Time</small>
-                </div>
+                <p id="commentMessage" class="comment-message" role="status"></p>
 
-                <div class="comment">
-                    <strong>User 2</strong>
-                    <p>Comment here.</p>
-                    <small>Date and Time</small>
-                </div>
+                <div id="commentsList"></div>
 
-                <div class="comment">
-                    <strong>User 3</strong>
-                    <p>Comment here.</p>
-                    <small>Date and Time</small>
-                </div>
-
-                <form>
-                    <input type="text" placeholder="Add a comment...">
+                <?php if (isset($_SESSION['user_id'])): ?>
+                <form id="commentForm"
+                      data-endpoint="includes/comments.php?notice_id=<?= $noticeId ?>">
+                    <input type="text" id="commentInput" maxlength="1000"
+                           placeholder="Add a comment..." aria-label="Add a comment">
                     <button type="submit">Post</button>
                 </form>
+                <?php else: ?>
+                <p><a href="login.php">Log in</a> to post a comment.</p>
+                <!-- Hidden form so comments still load for visitors -->
+                <form id="commentForm" hidden
+                      data-endpoint="includes/comments.php?notice_id=<?= $noticeId ?>">
+                    <input type="text" id="commentInput">
+                </form>
+                <?php endif; ?>
 
             </section>
 
