@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", function () {
     ===================================== */
 
     const sidebar = document.querySelector(".sidebar");
-    const menuToggle = document.querySelector(".menu-toggle");
+    const menuToggle = document.querySelector(".menu-toggle, .menu-btn");
     const sidebarOverlay = document.querySelector(".sidebar-overlay");
 
     function openSidebar() {
@@ -274,5 +274,510 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     console.log("CNBS main.js loaded successfully.");
+
+});
+
+/* =========================================
+   CNBS - COMMENT SYSTEM
+========================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("commentForm");
+    const input = document.getElementById("commentInput");
+    const message = document.getElementById("commentMessage");
+    const commentsList = document.getElementById("commentsList");
+
+    if (!form || !input || !commentsList) return;
+
+    // Change this to match your actual PHP endpoint.
+    const endpoint = form.dataset.endpoint || "includes/comments.php";
+
+
+    function showMessage(text, type = "success") {
+
+        if (!message) return;
+
+        message.textContent = text;
+        message.className = "comment-message " + type;
+
+    }
+
+
+    // CREATE COMMENT
+    form.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        const comment = input.value.trim();
+
+        if (!comment) {
+            showMessage("Please enter a comment.", "error");
+            return;
+        }
+
+        const submitButton = form.querySelector(
+            'button[type="submit"]'
+        );
+
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = "Submitting...";
+        }
+
+        try {
+
+            const result = await CNBSAjax.post(endpoint, {
+                action: "create",
+                comment: comment
+            });
+
+            // Add returned comment to the page.
+            if (result.comment) {
+                addComment(result.comment);
+            }
+
+            input.value = "";
+
+            showMessage(
+                result.message || "Comment submitted successfully."
+            );
+
+        } catch (error) {
+
+            showMessage(error.message, "error");
+
+        } finally {
+
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.textContent = "Post Comment";
+            }
+
+        }
+
+    });
+
+
+    // DISPLAY COMMENT
+    function addComment(comment) {
+
+        const card = document.createElement("div");
+
+        card.className = "comment-card";
+        card.dataset.commentId = comment.id;
+
+        const header = document.createElement("div");
+        header.className = "comment-header";
+
+        const author = document.createElement("strong");
+        author.textContent = comment.author || "User";
+
+        const date = document.createElement("span");
+        date.textContent = comment.date || "";
+
+        const content = document.createElement("p");
+        content.textContent = comment.comment || "";
+
+        const actions = document.createElement("div");
+        actions.className = "comment-actions";
+
+        if (comment.can_edit) {
+
+            const editButton = document.createElement("button");
+            editButton.type = "button";
+            editButton.className = "edit-comment";
+            editButton.textContent = "Edit";
+
+            actions.appendChild(editButton);
+        }
+
+        if (comment.can_delete) {
+
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.className = "delete-comment";
+            deleteButton.textContent = "Delete";
+
+            actions.appendChild(deleteButton);
+        }
+
+        header.append(author, date);
+        card.append(header, content, actions);
+
+        commentsList.prepend(card);
+    }
+
+
+    // EDIT AND DELETE COMMENT
+    commentsList.addEventListener("click", async function (event) {
+
+        const card = event.target.closest(".comment-card");
+
+        if (!card) return;
+
+        const commentId = card.dataset.commentId;
+
+        // EDIT COMMENT
+        if (event.target.classList.contains("edit-comment")) {
+
+            const paragraph = card.querySelector("p");
+
+            const updatedComment = prompt(
+                "Edit your comment:",
+                paragraph.textContent
+            );
+
+            if (updatedComment === null) return;
+
+            if (!updatedComment.trim()) {
+                alert("Comment cannot be empty.");
+                return;
+            }
+
+            try {
+
+                const result = await CNBSAjax.post(endpoint, {
+                    action: "update",
+                    id: commentId,
+                    comment: updatedComment.trim()
+                });
+
+                paragraph.textContent =
+                    result.comment?.comment || updatedComment.trim();
+
+                showMessage(
+                    result.message || "Comment updated successfully."
+                );
+
+            } catch (error) {
+
+                showMessage(error.message, "error");
+
+            }
+
+        }
+
+
+        // DELETE COMMENT
+        if (event.target.classList.contains("delete-comment")) {
+
+            if (!confirm("Are you sure you want to delete this comment?")) {
+                return;
+            }
+
+            try {
+
+                const result = await CNBSAjax.post(endpoint, {
+                    action: "delete",
+                    id: commentId
+                });
+
+                card.remove();
+
+                showMessage(
+                    result.message || "Comment deleted successfully."
+                );
+
+            } catch (error) {
+
+                showMessage(error.message, "error");
+
+            }
+
+        }
+
+    });
+
+
+    console.log("CNBS Comment System loaded.");
+
+});
+
+/* =========================================
+   CNBS - SEARCH AND FILTER
+========================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("searchForm");
+    const results = document.getElementById("searchResults");
+    const noResults = document.getElementById("noResults");
+
+    if (!form || !results) return;
+
+    // Change this to match your actual PHP endpoint.
+    const endpoint = form.dataset.endpoint || "includes/search.php";
+
+
+    form.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        const keyword = document.getElementById(
+            "searchKeyword"
+        )?.value.trim() || "";
+
+        const category = document.getElementById(
+            "categoryFilter"
+        )?.value || "";
+
+        const date = document.getElementById(
+            "dateFilter"
+        )?.value || "";
+
+        const type = document.getElementById(
+            "typeFilter"
+        )?.value || "";
+
+        results.textContent = "Searching...";
+
+        if (noResults) {
+            noResults.hidden = true;
+        }
+
+        try {
+
+            const params = new URLSearchParams({
+                keyword: keyword,
+                category: category,
+                date: date,
+                type: type
+            });
+
+            const data = await CNBSAjax.get(
+                endpoint + "?" + params.toString()
+            );
+
+            displayResults(data.notices || []);
+
+        } catch (error) {
+
+            results.textContent = error.message;
+
+        }
+
+    });
+
+
+    // DISPLAY SEARCH RESULTS
+    function displayResults(notices) {
+
+        results.replaceChildren();
+
+        if (notices.length === 0) {
+
+            if (noResults) {
+                noResults.hidden = false;
+            } else {
+                results.textContent = "No notices found.";
+            }
+
+            return;
+        }
+
+        if (noResults) {
+            noResults.hidden = true;
+        }
+
+        notices.forEach(notice => {
+
+            const card = document.createElement("div");
+            card.className = "notice-card";
+
+            const title = document.createElement("h3");
+            title.textContent = notice.title || "Untitled Notice";
+
+            const description = document.createElement("p");
+            description.textContent = notice.description || "";
+
+            const category = document.createElement("span");
+            category.textContent = notice.category || "";
+
+            const date = document.createElement("small");
+            date.textContent = notice.date || "";
+
+            const link = document.createElement("a");
+            link.textContent = "View Notice";
+
+            // Use a URL returned by your own PHP endpoint.
+            if (notice.url) {
+                link.href = notice.url;
+            }
+
+            card.append(title, description, category, date, link);
+
+            results.appendChild(card);
+
+        });
+
+    }
+
+
+    // CLEAR FILTERS
+    const clearButton = document.getElementById("clearSearch");
+
+    if (clearButton) {
+
+        clearButton.addEventListener("click", function () {
+
+            form.reset();
+            results.replaceChildren();
+
+            if (noResults) {
+                noResults.hidden = true;
+            }
+
+        });
+
+    }
+
+
+    console.log("CNBS Search System loaded.");
+
+});
+
+/* =========================================
+   CNBS - ADMIN DASHBOARD
+========================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Change this to match your actual PHP endpoint.
+    const endpoint = document.body.dataset.adminEndpoint || "../includes/admin-actions.php";
+
+
+    // ADMIN ACTION BUTTONS
+    document.querySelectorAll("[data-admin-action]").forEach(button => {
+
+        button.addEventListener("click", async function () {
+
+            const action = button.dataset.adminAction;
+            const id = button.dataset.id;
+
+            if (!id) {
+                alert("Missing record ID.");
+                return;
+            }
+
+            const messages = {
+                approve: "Approve this notice?",
+                archive: "Archive this notice?",
+                delete: "Are you sure you want to delete this record?",
+                deleteUser: "Delete this user?",
+                deleteComment: "Delete this comment?"
+            };
+
+            if (!confirm(messages[action] || "Confirm this action?")) {
+                return;
+            }
+
+            button.disabled = true;
+
+            const originalText = button.textContent;
+            button.textContent = "Processing...";
+
+            try {
+
+                const result = await CNBSAjax.post(endpoint, {
+                    action: action,
+                    id: id
+                });
+
+                alert(result.message || "Action completed successfully.");
+
+                // Remove deleted or archived records from the table.
+                if (
+                    action === "delete" ||
+                    action === "deleteUser" ||
+                    action === "deleteComment" ||
+                    action === "archive"
+                ) {
+
+                    button.closest("tr")?.remove();
+
+                }
+
+                // Reload to show updated dashboard statistics.
+                if (action === "approve") {
+                    window.location.reload();
+                }
+
+            } catch (error) {
+
+                alert(error.message);
+
+                button.disabled = false;
+                button.textContent = originalText;
+
+            }
+
+        });
+
+    });
+
+
+    // UPDATE USER ROLE
+    document.querySelectorAll("[data-role-update]").forEach(select => {
+
+        select.addEventListener("change", async function () {
+
+            const userId = select.dataset.userId;
+            const newRole = select.value;
+
+            if (!userId) {
+                alert("Missing user ID.");
+                return;
+            }
+
+            try {
+
+                const result = await CNBSAjax.post(endpoint, {
+                    action: "updateRole",
+                    id: userId,
+                    role: newRole
+                });
+
+                alert(result.message || "User role updated.");
+
+            } catch (error) {
+
+                alert(error.message);
+
+            }
+
+        });
+
+    });
+
+
+    // ADMIN TABLE SEARCH
+    document.querySelectorAll("[data-table-search]").forEach(input => {
+
+        input.addEventListener("input", function () {
+
+            const tableSelector = input.dataset.tableSearch;
+            const table = document.querySelector(tableSelector);
+
+            if (!table) return;
+
+            const searchText = input.value.toLowerCase();
+
+            table.querySelectorAll("tbody tr").forEach(row => {
+
+                const rowText = row.textContent.toLowerCase();
+
+                row.hidden = !rowText.includes(searchText);
+
+            });
+
+        });
+
+    });
+
+
+    console.log("CNBS Admin JavaScript loaded.");
+
+});
 
 });
