@@ -16,26 +16,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     } else {
 
-        $stmt = $pdo->prepare(
+        $stmt = $conn->prepare(
             "SELECT user_id, username, email, password, role, status
              FROM users
-             WHERE email = :email
+             WHERE email = ?
              LIMIT 1"
         );
 
-        $stmt->execute(['email' => $email]);
-        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+
+        $result = $stmt->get_result();
+        $user = $result->fetch_assoc();
 
         if (!$user) {
-
             $error = 'Invalid email or password.';
 
         } elseif ($user['status'] !== 'active') {
-
             $error = 'Your account is inactive.';
 
         } elseif (!password_verify($password, $user['password'])) {
-
             $error = 'Invalid email or password.';
 
         } else {
@@ -47,6 +47,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['email'] = $user['email'];
             $_SESSION['role'] = $user['role'];
 
+            $stmt->close();
+
             if ($user['role'] === 'admin') {
                 header('Location: admin/dashboard.php');
             } else {
@@ -55,9 +57,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             exit;
         }
+
+        $stmt->close();
     }
 }
 ?>
+    
 
 <!DOCTYPE html>
 <html lang="en">
@@ -121,6 +126,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </label>
 
             </div>
+
+
 
             <button type="submit" name="login">
                 Log in
