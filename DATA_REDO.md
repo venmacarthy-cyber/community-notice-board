@@ -91,7 +91,7 @@ Stores user comments and discussions posted under specific notices.
 | `notice_id` | `int` | `11` | FK | NOT NULL | *None* | References `notices(notice_id)` indicating which notice was commented on. |
 | `user_id` | `int` | `11` | FK | NOT NULL | *None* | References `users(user_id)` identifying who wrote the comment. |
 | `content` | `text` | — | — | NOT NULL | *None* | Text body of the user's comment. |
-| `status` | `varchar` | `20` | — | NOT NULL | `'approved'` | Moderation state of the comment (defaults to `'approved'`). |
+| `status` | `varchar` | `20` | — | NOT NULL | `'approved'` | Moderation state of the comment (currently defaults to `'approved'` in the SQL schema; should be updated to `'pending'` if pre-publication comment moderation is enforced). |
 | `created_at` | `timestamp` | — | — | NULL | `current_timestamp()` | Date and time when the comment was submitted. |
 
 ---
@@ -173,8 +173,8 @@ The following constraints are explicitly defined in the `cnbs_db` schema to enfo
   * `comments.status` defaults to `'approved'`.
   * `notifications.is_read` defaults to `0`.
 * **ENUM Constraints:** Restricts values to predefined lists on `users.role` (`'resident'`, `'community_manager'`, `'admin'`) and `notices.priority` (`'High'`, `'Medium'`, `'Low'`).
-* **FOREIGN KEY & Referential Integrity (`ON DELETE CASCADE`):** There are **11 foreign key constraints** across the database, all configured with `ON DELETE CASCADE`. If a parent record in `users`, `notices`, or `categories` is deleted, all dependent child records are automatically removed to prevent orphaned rows.
-* **Indexes (`KEY`):** Non-unique indexes are created on all 11 foreign key columns (`notice_id`, `user_id`, and `category_id`) to optimize query performance during joins.
+* **FOREIGN KEY & Referential Integrity (`ON DELETE CASCADE`):** There are **11 foreign key constraints** across the database, all currently configured with `ON DELETE CASCADE` in `cnbs_db.sql`. Deleting a parent record in `users`, `notices`, or `categories` automatically removes all dependent child records to prevent orphaned rows. *(Design Note: For `categories` and `audit_logs`, `ON DELETE RESTRICT` or `ON DELETE SET NULL` may be considered in future updates to preserve historical audit trails and prevent accidental deletion of notices when removing a category.)*
+* **Indexes (`KEY`):** Primary key (`PRIMARY`) indexes are implemented on all 10 primary key columns, and non-unique foreign key (`KEY`) indexes are implemented on all 11 foreign key columns (`notice_id`, `user_id`, and `category_id`) to optimize join performance.
 * **UNIQUE Constraints:** There are currently **no explicit `UNIQUE` constraints** defined in the SQL schema on fields such as `username` and `email`. Adding `UNIQUE` constraints on these columns may be considered as a possible future improvement to prevent duplicate user accounts.
 
 ---
@@ -199,8 +199,8 @@ The database uses a relational model centered around `users`, `notices`, and `ca
 ---
 
 ## 8. Entity Relationship Diagram (ERD)
-The Entity Relationship Diagram (ERD) visually maps the 10 tables of `cnbs_db`, illustrating each entity's primary keys, foreign keys, attributes, and cardinality (`1:N` relationships). It helps developers and stakeholders quickly understand how user actions, notices, categories, and system logs connect across the database.
-An entity relationship diagram (ERD) is used to give a visual picture of what a database looks like. It shows the structure of the various tables (entities) and how they relate to one another. The attributes, primary key, foreign key and type of relationship (one-to-many for example) for each table is shown. This allows the developer, dba and other interested parties to see the flow of the data without having to go through the actual sql code. An ERD can help avoid mistakes in the design of a database and gives guidance to the developer when writing queries or adding functionality to an application. Everyone on the team understands what the database does.
+The Entity Relationship Diagram (ERD) below visually maps all 10 tables of `cnbs_db` (`users`, `categories`, `notices`, `attachments`, `comments`, `bookmarks`, `user_notice_views`, `notifications`, `audit_logs`, and `settings`), illustrating each entity's attributes, primary keys, foreign keys, and 11 one-to-many (`1:N`) relationships. This gives developers, database administrators, and stakeholders a clear visual blueprint of the data flow without having to read raw SQL code, helping prevent design flaws and guiding query and feature development across the team.
+
 
 <img width="1354" height="832" alt="WhatsApp Image 2026-12-10 at 9 10 42 PM" src="https://github.com/user-attachments/assets/401c5134-3f33-42c3-a8e1-f395a8e307d8" />
 
@@ -208,5 +208,5 @@ An entity relationship diagram (ERD) is used to give a visual picture of what a 
 ---
 
 ## 9. Conclusion
-The `cnbs_db` database features a structured relational design built specifically for the Community Notice Board System. By organizing core entities (`users`, `notices`, `categories`) alongside supporting interaction and tracking tables (`comments`, `bookmarks`, `attachments`, `notifications`, `user_notice_views`, `audit_logs`, `settings`) and enforcing referential integrity across all 11 foreign keys with `InnoDB` and `ON DELETE CASCADE`, the schema ensures strong data consistency and reliable management across the application.
+The `cnbs_db` database features a structured relational design normalized to **Third Normal Form (3NF)** for the Community Notice Board System—every table uses atomic column values (1NF), relies on a single-column `AUTO_INCREMENT` primary key with no partial dependencies (2NF), and contains no transitive dependencies among non-key attributes (3NF). By organizing core entities (`users`, `notices`, `categories`) alongside supporting interaction and tracking tables (`comments`, `bookmarks`, `attachments`, `notifications`, `user_notice_views`, `audit_logs`, `settings`), indexing all primary and foreign keys, and enforcing referential integrity across all 11 foreign keys with `InnoDB` and `ON DELETE CASCADE`, the schema ensures strong data consistency and reliable management across the application.
 
