@@ -1,298 +1,99 @@
+<?php
+require_once "auth.php";
+
+$totalUsers = $conn->query(
+    "SELECT COUNT(*) AS total FROM users"
+)->fetch_assoc()['total'];
+
+$totalNotices = $conn->query(
+    "SELECT COUNT(*) AS total FROM notices"
+)->fetch_assoc()['total'];
+
+$totalComments = $conn->query(
+    "SELECT COUNT(*) AS total FROM comments"
+)->fetch_assoc()['total'];
+
+$pendingComments = $conn->query(
+    "SELECT COUNT(*) AS total
+     FROM comments WHERE status = 'pending'"
+)->fetch_assoc()['total'];
+
+$recentComments = $conn->query(
+    "SELECT c.comment_id, c.content, c.status, c.created_at,
+            u.username, n.title
+     FROM comments c
+     JOIN users u ON c.user_id = u.user_id
+     JOIN notices n ON c.notice_id = n.notice_id
+     ORDER BY c.created_at DESC
+     LIMIT 5"
+);
+?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>CNBS - Admin Dashboard</title>
-
-    <link rel="stylesheet" href="assets/css/style.css">
-
-    <style>
-        .admin-dashboard {
-            padding: 25px;
-            max-width: 1400px;
-            margin: auto;
-        }
-
-        .admin-dashboard h2 {
-            color: #18345b;
-            margin: 25px 0 15px;
-        }
-
-        .admin-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-
-        .admin-card {
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-            border-left: 5px solid #18345b;
-        }
-
-        .admin-card h3 {
-            color: #555;
-            font-size: 16px;
-            margin-bottom: 15px;
-        }
-
-        .admin-card strong {
-            color: #18345b;
-            font-size: 30px;
-        }
-
-        .admin-table-container {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 30px;
-            overflow-x: auto;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        }
-
-        .admin-table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 550px;
-        }
-
-        .admin-table th {
-            background: #18345b;
-            color: white;
-            padding: 14px;
-            text-align: left;
-        }
-
-        .admin-table td {
-            padding: 14px;
-            border-bottom: 1px solid #eee;
-        }
-
-        .admin-table tr:hover {
-            background: #f5f7fa;
-        }
-
-        .admin-btn {
-            border: none;
-            padding: 8px 13px;
-            border-radius: 5px;
-            cursor: pointer;
-            color: white;
-            margin: 2px;
-        }
-
-        .edit-btn {
-            background: #2878b5;
-        }
-
-        .delete-btn {
-            background: #d93636;
-        }
-
-        .approve-btn {
-            background: #218838;
-        }
-
-        .status-pending {
-            color: #c47b00;
-            font-weight: bold;
-        }
-
-        .status-approved {
-            color: #218838;
-            font-weight: bold;
-        }
-
-        @media (max-width: 900px) {
-            .admin-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media (max-width: 550px) {
-            .admin-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .admin-dashboard {
-                padding: 12px;
-            }
-        }
-    </style>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-<div class="dashboard">
+<div class="sidebar">
+    <h2>CNBS Admin</h2>
+    <a href="dashboard.php">Dashboard</a>
+    <a href="manage-notices.php">Manage Notices</a>
+    <a href="manage-users.php">Manage Users</a>
+    <a href="manage-comments.php">Manage Comments</a>
+    <a href="notices.php">View Notice Board</a>
+    <a href="logout.php">Logout</a>
+</div>
 
-    <aside class="sidebar">
-        <h2>CNBS</h2>
+<div class="main">
+    <h1>Admin Dashboard</h1>
+    <p>Welcome, <?php echo htmlspecialchars($admin['username']); ?>!</p>
 
-        <div class="user-info">
-            <div class="profile-icon">👤</div>
-            <span>Administrator</span>
+    <div class="cards">
+        <div class="card">
+            <h3>Total Users</h3>
+            <h2><?php echo $totalUsers; ?></h2>
         </div>
 
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="my-notices.html">My Notices</a>
-            <a href="bookmarks.html">Bookmarks</a>
-            <a href="admin.html" class="active">Admin Panel</a>
-        </nav>
-    </aside>
+        <div class="card">
+            <h3>Total Notices</h3>
+            <h2><?php echo $totalNotices; ?></h2>
+        </div>
 
-    <main class="main-content">
+        <div class="card">
+            <h3>Total Comments</h3>
+            <h2><?php echo $totalComments; ?></h2>
+        </div>
 
-        <header class="topbar">
-            <h1>Admin Dashboard</h1>
-        </header>
+        <div class="card">
+            <h3>Pending Comments</h3>
+            <h2><?php echo $pendingComments; ?></h2>
+        </div>
+    </div>
 
-        <section class="admin-dashboard">
+    <h2>Recent Comments</h2>
 
-            <h2>Dashboard Overview</h2>
+    <table>
+        <tr>
+            <th>Username</th>
+            <th>Notice</th>
+            <th>Comment</th>
+            <th>Status</th>
+            <th>Date</th>
+        </tr>
 
-            <div class="admin-grid">
-
-                <div class="admin-card">
-                    <h3>Total Users</h3>
-                    <strong>120</strong>
-                </div>
-
-                <div class="admin-card">
-                    <h3>Total Notices</h3>
-                    <strong>45</strong>
-                </div>
-
-                <div class="admin-card">
-                    <h3>Total Comments</h3>
-                    <strong>86</strong>
-                </div>
-
-                <div class="admin-card">
-                    <h3>Total Bookmarks</h3>
-                    <strong>120</strong>
-                </div>
-
-            </div>
-
-            <h2>Manage Users</h2>
-
-            <div class="admin-table-container">
-                <table class="admin-table">
-                    <thead>
-                        <tr>
-                            <th>User ID</th>
-                            <th>Name</th>
-                            <th>Email</th>
-                            <th>Role</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>1</td>
-                            <td>John</td>
-                            <td>john@email.com</td>
-                            <td>User</td>
-                            <td>
-                                <button class="admin-btn edit-btn">Edit</button>
-                                <button class="admin-btn delete-btn">Delete</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>2</td>
-                            <td>Sarah</td>
-                            <td>sarah@email.com</td>
-                            <td>User</td>
-                            <td>
-                                <button class="admin-btn edit-btn">Edit</button>
-                                <button class="admin-btn delete-btn">Delete</button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <h2>Manage Notices</h2>
-
-            <div class="admin-table-container">
-                <table class="admin-table">
-                    <thead>
-                        <tr>
-                            <th>Notice ID</th>
-                            <th>Title</th>
-                            <th>Category</th>
-                            <th>Status</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>1</td>
-                            <td>Campus Announcement</td>
-                            <td>General</td>
-                            <td class="status-pending">Pending</td>
-                            <td>
-                                <button class="admin-btn approve-btn">Approve</button>
-                                <button class="admin-btn delete-btn">Delete</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>2</td>
-                            <td>Sports Day</td>
-                            <td>Events</td>
-                            <td class="status-approved">Approved</td>
-                            <td>
-                                <button class="admin-btn edit-btn">Edit</button>
-                                <button class="admin-btn delete-btn">Delete</button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <h2>Manage Comments</h2>
-
-            <div class="admin-table-container">
-                <table class="admin-table">
-                    <thead>
-                        <tr>
-                            <th>Comment ID</th>
-                            <th>User</th>
-                            <th>Comment</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>1</td>
-                            <td>John</td>
-                            <td>Thank you for the information.</td>
-                            <td>
-                                <button class="admin-btn delete-btn">Delete</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>2</td>
-                            <td>Sarah</td>
-                            <td>Looking forward to this event.</td>
-                            <td>
-                                <button class="admin-btn delete-btn">Delete</button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-        </section>
-
-    </main>
+        <?php while ($row = $recentComments->fetch_assoc()): ?>
+        <tr>
+            <td><?php echo htmlspecialchars($row['username']); ?></td>
+            <td><?php echo htmlspecialchars($row['title']); ?></td>
+            <td><?php echo htmlspecialchars($row['content']); ?></td>
+            <td><?php echo htmlspecialchars($row['status']); ?></td>
+            <td><?php echo htmlspecialchars($row['created_at']); ?></td>
+        </tr>
+        <?php endwhile; ?>
+    </table>
 </div>
 
 </body>
