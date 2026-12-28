@@ -14,12 +14,12 @@ The purpose of this data dictionary is to provide a centralized, comprehensive r
 ---
 
 ## 3. Naming Conventions
-The `cnbs_db` schema follows strict, consistent naming rules across all database objects:
+The `cnbs_db` schema follows consistent naming rules across all database objects:
 * **Case Style:** All table names and column names use `snake_case` (all lowercase letters with words separated by underscores).
-* **Table Names:** Plural nouns are used to represent collections of entities (e.g., `users`, `notices`, `categories`, `comments`, `bookmarks`). Junction/tracking tables use descriptive compound plural names (e.g., `user_notice_views`, `audit_logs`).
+* **Table Names:** Plural nouns are used to represent collections of entities (e.g., `users`, `notices`, `categories`, `comments`, `bookmarks`). Junction and tracking tables use descriptive compound plural names (e.g., `user_notice_views`, `audit_logs`).
 * **Primary Keys (PK):** Named using the singular form of the entity followed by `_id` (e.g., `user_id` in `users`, `notice_id` in `notices`, `log_id` in `audit_logs`).
-* **Foreign Keys (FK):** Retain the exact column name of the primary key they reference in the parent table (e.g., `user_id` and `notice_id`) to maintain clarity across joins.
-* **Timestamps & Booleans:** Timestamp columns end with `_at` (e.g., `created_at`, `uploaded_at`, `viewed_at`), while boolean flags use the `is_` prefix (e.g., `is_read`).
+* **Foreign Keys (FK):** Retain the exact column name of the primary key they reference in the parent table (e.g., `user_id`, `notice_id`, and `category_id`) to maintain clarity across joins.
+* **Timestamps & Booleans:** Timestamp columns generally end with `_at` (e.g., `created_at`, `uploaded_at`, `viewed_at`), while boolean flags use the `is_` prefix (e.g., `is_read`). *(Exception: `audit_logs.timestamp` is an exception to our `_at` naming convention, as this is how it is implemented in the SQL database.)*
 
 ---
 
@@ -33,7 +33,7 @@ Stores account details, credentials, roles, and statuses for all system users.
 | `user_id` | `int` | `11` | PK | NOT NULL | `AUTO_INCREMENT` | Unique identifier for each registered user. |
 | `username` | `varchar` | `50` | — | NOT NULL | *None* | Display or login username of the user. |
 | `email` | `varchar` | `100` | — | NOT NULL | *None* | Email address associated with the user account. |
-| `password` | `varchar` | `255` | — | NOT NULL | *None* | Hashed password string for user authentication. |
+| `password` | `varchar` | `255` | — | NOT NULL | *None* | Stores user passwords; passwords should be securely hashed before being stored (the current sample values in the database are placeholders and do not demonstrate actual password hashing). |
 | `role` | `enum` | `'resident'`, `'community_manager'`, `'admin'` | — | NOT NULL | `'resident'` | Access level and role of the user within the system. |
 | `status` | `varchar` | `20` | — | NOT NULL | `'active'` | Current account state (e.g., active, suspended). |
 | `created_at` | `timestamp` | — | — | NULL | `current_timestamp()` | Date and time when the user account was created. |
@@ -91,7 +91,7 @@ Stores user comments and discussions posted under specific notices.
 | `notice_id` | `int` | `11` | FK | NOT NULL | *None* | References `notices(notice_id)` indicating which notice was commented on. |
 | `user_id` | `int` | `11` | FK | NOT NULL | *None* | References `users(user_id)` identifying who wrote the comment. |
 | `content` | `text` | — | — | NOT NULL | *None* | Text body of the user's comment. |
-| `status` | `varchar` | `20` | — | NOT NULL | `'approved'` | Moderation state of the comment (defaults to `'approved'`). |
+| `status` | `varchar` | `20` | — | NOT NULL | `'approved'` | Moderation state of the comment (currently defaults to `'approved'` in the SQL schema; should be updated to `'pending'` if pre-publication comment moderation is enforced). |
 | `created_at` | `timestamp` | — | — | NULL | `current_timestamp()` | Date and time when the comment was submitted. |
 
 ---
@@ -138,14 +138,13 @@ Records security and administrative actions performed by users for accountabilit
 
 | Field / Column Name | Data Type | Length / Size | Key | Null / Not Null | Default Value | Description / Purpose |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+
 | `log_id` | `int` | `11` | PK | NOT NULL | `AUTO_INCREMENT` | Unique identifier for each audit log entry. |
 | `user_id` | `int` | `11` | FK | NOT NULL | *None* | References `users(user_id)` identifying the user who performed the action. |
 | `action` | `varchar` | `100` | — | NOT NULL | *None* | Short label describing the action taken (e.g., login, delete notice). |
-
-
 | `details` | `text` | — | — | NULL | `NULL` | Additional contextual information regarding the logged action. |
 | `ip_address` | `varchar` | `45` | — | NULL | `NULL` | IPv4 or IPv6 address from which the action originated. |
-| `timestamp` | `timestamp` | — | — | NULL | `current_timestamp()` | Date and time when the action occurred. |
+| `timestamp` | `timestamp` | — | — | NULL | `current_timestamp()` | Records when an audit action occurred. |
 
 ---
 
@@ -164,42 +163,49 @@ Stores global key-value configuration settings for the application.
 ## 6. Database Constraints
 The following constraints are explicitly defined in the `cnbs_db` schema to enforce data integrity:
 
-* **PRIMARY KEY (`PK`):** Every table has a single-column `int(11)` primary key (`attachment_id`, `log_id`, `bookmark_id`, `category_id`, `comment_id`, `notice_id`, `notification_id`, `setting_id`, `user_id`, `view_id`) to uniquely identify each record.
-* **AUTO_INCREMENT:** Applied to all 10 primary key columns so IDs generate sequentially upon record insertion.
+* **PRIMARY KEY (`PK`):** There are **10 primary keys** in total—one single-column `int(11)` primary key per table (`attachment_id`, `log_id`, `bookmark_id`, `category_id`, `comment_id`, `notice_id`, `notification_id`, `setting_id`, `user_id`, and `view_id`)—to uniquely identify each record.
+* **AUTO_INCREMENT:** All **10 primary keys** use `AUTO_INCREMENT` so sequential IDs generate automatically upon record insertion.
 * **NOT NULL:** Enforced on all essential fields (such as primary keys, foreign keys, titles, content, usernames, emails, passwords, statuses, and setting values) to prevent incomplete records.
 * **DEFAULT Values:**
-  * `current_timestamp()` is set as the default on all timestamp columns (`created_at`, `uploaded_at`, `viewed_at`, `timestamp`).
+  * `current_timestamp()` is set as the default on all timestamp columns (`created_at`, `uploaded_at`, `viewed_at`, and `timestamp`).
   * `users.role` defaults to `'resident'`, and `users.status` defaults to `'active'`.
   * `notices.priority` defaults to `'Medium'`, and `notices.views` defaults to `0`.
   * `comments.status` defaults to `'approved'`.
   * `notifications.is_read` defaults to `0`.
 * **ENUM Constraints:** Restricts values to predefined lists on `users.role` (`'resident'`, `'community_manager'`, `'admin'`) and `notices.priority` (`'High'`, `'Medium'`, `'Low'`).
-* **FOREIGN KEY & Referential Integrity (`ON DELETE CASCADE`):** All 11 foreign key constraints enforce referential integrity with `ON DELETE CASCADE`. If a parent record in `users`, `notices`, or `categories` is deleted, all dependent child records are automatically removed to prevent orphaned rows.
-* **Indexes (`KEY`):** Non-unique indexes are created on every foreign key column (`notice_id`, `user_id`, `category_id`) to optimize query performance during joins.
-* **UNIQUE Constraints:** *Note:* No explicit `UNIQUE` constraints are currently defined in the SQL schema (e.g., on `users.email`, `users.username`, or `settings.setting_name`).
+* **FOREIGN KEY & Referential Integrity (`ON DELETE CASCADE`):** There are **11 foreign key constraints** across the database, all currently configured with `ON DELETE CASCADE` in `cnbs_db.sql`. Deleting a parent record in `users`, `notices`, or `categories` automatically removes all dependent child records to prevent orphaned rows. *(Design Note: For `categories` and `audit_logs`, `ON DELETE RESTRICT` or `ON DELETE SET NULL` may be considered in future updates to preserve historical audit trails and prevent accidental deletion of notices when removing a category.)*
+* **Indexes (`KEY`):** Primary key (`PRIMARY`) indexes are implemented on all 10 primary key columns, and non-unique foreign key (`KEY`) indexes are implemented on all 11 foreign key columns (`notice_id`, `user_id`, and `category_id`) to optimize join performance.
+* **UNIQUE Constraints:** There are currently **no explicit `UNIQUE` constraints** defined in the SQL schema on fields such as `username` and `email`. Adding `UNIQUE` constraints on these columns may be considered as a possible future improvement to prevent duplicate user accounts.
 
 ---
 
 ## 7. Table Relationships
-The database uses a relational model centered around `users`, `notices`, and `categories`. All relationships are **One-to-Many (1:N)** enforced via foreign keys with `ON DELETE CASCADE`:
+The database uses a relational model centered around `users`, `notices`, and `categories`. All **11 foreign key relationships** are **One-to-Many (1:N)** and enforce `ON DELETE CASCADE` referential integrity:
 
-1. **`users` to `notices` (1:N):** One user can create multiple notices (`notices.user_id` -> `users.user_id`).
-2. **`categories` to `notices` (1:N):** One category can contain multiple notices (`notices.category_id` -> `categories.category_id`).
-3. **`notices` to `attachments` (1:N):** One notice can have multiple file attachments (`attachments.notice_id` -> `notices.notice_id`).
-4. **`notices` to `comments` (1:N):** One notice can receive multiple comments (`comments.notice_id` -> `notices.notice_id`).
-5. **`users` to `comments` (1:N):** One user can post multiple comments (`comments.user_id` -> `users.user_id`).
-6. **`users` to `bookmarks` (1:N) & `notices` to `bookmarks` (1:N):** Acts as a bridge between users and notices, allowing users to bookmark multiple notices and notices to be bookmarked by multiple users (`bookmarks.user_id` -> `users.user_id`; `bookmarks.notice_id` -> `notices.notice_id`).
-7. **`users` to `user_notice_views` (1:N) & `notices` to `user_notice_views` (1:N):** Tracks which users have viewed which notices (`user_notice_views.user_id` -> `users.user_id`; `user_notice_views.notice_id` -> `notices.notice_id`).
-8. **`users` to `notifications` (1:N):** One user can receive multiple system notifications (`notifications.user_id` -> `users.user_id`).
-9. **`users` to `audit_logs` (1:N):** One user can generate multiple audit log entries (`audit_logs.user_id` -> `users.user_id`).
-10. **`settings` (Standalone):** Operates independently without foreign key dependencies to store system-wide configuration parameters.
+1. **`users` to `notices` (1:N):** `notices.user_id` references `users(user_id)` (`ON DELETE CASCADE`) — One user can create multiple notices; deleting a user deletes their notices.
+2. **`categories` to `notices` (1:N):** `notices.category_id` references `categories(category_id)` (`ON DELETE CASCADE`) — One category can classify multiple notices; deleting a category deletes its notices.
+3. **`notices` to `attachments` (1:N):** `attachments.notice_id` references `notices(notice_id)` (`ON DELETE CASCADE`) — One notice can have multiple file attachments; deleting a notice deletes its attachments.
+4. **`notices` to `comments` (1:N):** `comments.notice_id` references `notices(notice_id)` (`ON DELETE CASCADE`) — One notice can receive multiple comments; deleting a notice deletes its comments.
+5. **`users` to `comments` (1:N):** `comments.user_id` references `users(user_id)` (`ON DELETE CASCADE`) — One user can post multiple comments; deleting a user deletes their comments.
+6. **`users` to `bookmarks` (1:N):** `bookmarks.user_id` references `users(user_id)` (`ON DELETE CASCADE`) — One user can bookmark multiple notices; deleting a user deletes their bookmarks.
+7. **`notices` to `bookmarks` (1:N):** `bookmarks.notice_id` references `notices(notice_id)` (`ON DELETE CASCADE`) — One notice can be bookmarked by multiple users; deleting a notice removes its bookmarks.
+8. **`users` to `user_notice_views` (1:N):** `user_notice_views.user_id` references `users(user_id)` (`ON DELETE CASCADE`) — One user can generate multiple notice view records; deleting a user deletes their view history.
+9. **`notices` to `user_notice_views` (1:N):** `user_notice_views.notice_id` references `notices(notice_id)` (`ON DELETE CASCADE`) — One notice can be viewed multiple times across users; deleting a notice deletes its view logs.
+10. **`users` to `notifications` (1:N):** `notifications.user_id` references `users(user_id)` (`ON DELETE CASCADE`) — One user can receive multiple system notifications; deleting a user deletes their notifications.
+11. **`users` to `audit_logs` (1:N):** `audit_logs.user_id` references `users(user_id)` (`ON DELETE CASCADE`) — One user can generate multiple audit log entries; deleting a user deletes their audit logs.
+
+* **`settings` (Standalone Table):** Operates independently without foreign key relationships to store global system configuration parameters.
 
 ---
 
 ## 8. Entity Relationship Diagram (ERD)
-An entity relationship diagram (ERD) is used to give a visual picture of what a database looks like. It shows the structure of the various tables (entities) and how they relate to one another. The attributes, primary key, foreign key and type of relationship (one-to-many for example) for each table is shown. This allows the developer, dba and other interested parties to see the flow of the data without having to go through the actual sql code. An ERD can help avoid mistakes in the design of a database and gives guidance to the developer when writing queries or adding functionality to an application. Everyone on the team understands what the database does.
-<img width="1354" height="832" alt="image" src="https://github.com/user-attachments/assets/f7d80593-af07-49c5-801d-8e9728443ae4" />
+The Entity Relationship Diagram (ERD) below visually maps all 10 tables of `cnbs_db` (`users`, `categories`, `notices`, `attachments`, `comments`, `bookmarks`, `user_notice_views`, `notifications`, `audit_logs`, and `settings`), illustrating each entity's attributes, primary keys, foreign keys, and 11 one-to-many (`1:N`) relationships. This gives developers, database administrators, and stakeholders a clear visual blueprint of the data flow without having to read raw SQL code, helping prevent design flaws and guiding query and feature development across the team.
 
+
+<img width="1354" height="832" alt="WhatsApp Image 2026-12-10 at 9 10 42 PM" src="https://github.com/user-attachments/assets/401c5134-3f33-42c3-a8e1-f395a8e307d8" />
+
+
+---
 
 ## 9. Conclusion
-The `cnbs_db` database provides a clean, normalized relational structure tailored for a Community Notice Board System. By organizing core entities (`users`, `notices`, `categories`) alongside supporting interaction and tracking tables (`comments`, `bookmarks`, `attachments`, `notifications`, `user_notice_views`, `audit_logs`, `settings`) and enforcing referential integrity via `InnoDB` foreign keys with `ON DELETE CASCADE`, the schema ensures reliable data management and scalability.
+The `cnbs_db` database features a structured relational design normalized to **Third Normal Form (3NF)** for the Community Notice Board System—every table uses atomic column values (1NF), relies on a single-column `AUTO_INCREMENT` primary key with no partial dependencies (2NF), and contains no transitive dependencies among non-key attributes (3NF). By organizing core entities (`users`, `notices`, `categories`) alongside supporting interaction and tracking tables (`comments`, `bookmarks`, `attachments`, `notifications`, `user_notice_views`, `audit_logs`, `settings`), indexing all primary and foreign keys, and enforcing referential integrity across all 11 foreign keys with `InnoDB` and `ON DELETE CASCADE`, the schema ensures strong data consistency and reliable management across the application.
