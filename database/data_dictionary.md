@@ -23,7 +23,7 @@ The `cnbs_db` schema follows consistent naming rules across all database objects
 
 ---
 
-## 4. Data Dictionary & 5. Table Attributes
+## 4. Table Data Dictionary 
 
 ### 4.1 `users`
 Stores account details, credentials, roles, and statuses for all system users.
@@ -137,7 +137,7 @@ Stores system alerts and notifications directed to specific users.
 Records security and administrative actions performed by users for accountability and auditing.
 
 | Field / Column Name | Data Type | Length / Size | Key | Null / Not Null | Default Value | Description / Purpose |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+
 
 | `log_id` | `int` | `11` | PK | NOT NULL | `AUTO_INCREMENT` | Unique identifier for each audit log entry. |
 | `user_id` | `int` | `11` | FK | NOT NULL | *None* | References `users(user_id)` identifying the user who performed the action. |
@@ -160,7 +160,7 @@ Stores global key-value configuration settings for the application.
 
 ---
 
-## 6. Database Constraints
+## 5. Database Constraints
 The following constraints are explicitly defined in the `cnbs_db` schema to enforce data integrity:
 
 * **PRIMARY KEY (`PK`):** There are **10 primary keys** in total—one single-column `int(11)` primary key per table (`attachment_id`, `log_id`, `bookmark_id`, `category_id`, `comment_id`, `notice_id`, `notification_id`, `setting_id`, `user_id`, and `view_id`)—to uniquely identify each record.
@@ -179,7 +179,7 @@ The following constraints are explicitly defined in the `cnbs_db` schema to enfo
 
 ---
 
-## 7. Table Relationships
+## 6. Table Relationships
 The database uses a relational model centered around `users`, `notices`, and `categories`. All **11 foreign key relationships** are **One-to-Many (1:N)** and enforce `ON DELETE CASCADE` referential integrity:
 
 1. **`users` to `notices` (1:N):** `notices.user_id` references `users(user_id)` (`ON DELETE CASCADE`) — One user can create multiple notices; deleting a user deletes their notices.
@@ -198,7 +198,7 @@ The database uses a relational model centered around `users`, `notices`, and `ca
 
 ---
 
-## 8. Entity Relationship Diagram (ERD)
+## 7. Entity Relationship Diagram (ERD)
 The Entity Relationship Diagram (ERD) below visually maps all 10 tables of `cnbs_db` (`users`, `categories`, `notices`, `attachments`, `comments`, `bookmarks`, `user_notice_views`, `notifications`, `audit_logs`, and `settings`), illustrating each entity's attributes, primary keys, foreign keys, and 11 one-to-many (`1:N`) relationships. This gives developers, database administrators, and stakeholders a clear visual blueprint of the data flow without having to read raw SQL code, helping prevent design flaws and guiding query and feature development across the team.
 
 
@@ -207,5 +207,5 @@ The Entity Relationship Diagram (ERD) below visually maps all 10 tables of `cnbs
 
 ---
 
-## 9. Conclusion
+## 8. Conclusion
 The `cnbs_db` database features a structured relational design normalized to **Third Normal Form (3NF)** for the Community Notice Board System—every table uses atomic column values (1NF), relies on a single-column `AUTO_INCREMENT` primary key with no partial dependencies (2NF), and contains no transitive dependencies among non-key attributes (3NF). By organizing core entities (`users`, `notices`, `categories`) alongside supporting interaction and tracking tables (`comments`, `bookmarks`, `attachments`, `notifications`, `user_notice_views`, `audit_logs`, `settings`), indexing all primary and foreign keys, and enforcing referential integrity across all 11 foreign keys with `InnoDB` and `ON DELETE CASCADE`, the schema ensures strong data consistency and reliable management across the application.
