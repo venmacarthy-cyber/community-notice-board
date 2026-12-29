@@ -34,17 +34,23 @@ $recentComments = $pdo->query(
 <html>
 <head>
     <title>Admin Dashboard</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
 </head>
 <body>
 
 <div class="sidebar">
     <h2>CNBS Admin</h2>
+
     <a href="dashboard.php">Dashboard</a>
+
     <a href="manage-notices.php">Manage Notices</a>
+
     <a href="manage-users.php">Manage Users</a>
+
     <a href="manage-comments.php">Manage Comments</a>
+
     <a href="notices.php">View Notice Board</a>
+    
     <a href="logout.php">Logout</a>
 </div>
 
