@@ -25,10 +25,10 @@ if (empty($_SESSION['csrf_token'])) {
 $categories = [];
 
 $catSql = "SELECT category_id, name FROM categories ORDER BY name ASC";
-$catResult = $conn->query($catSql);
+$catResult = $pdo->query($catSql);
 
 if ($catResult) {
-    while ($catRow = $catResult->fetch_assoc()) {
+    while ($catRow = $catResult->fetch(PDO::FETCH_ASSOC)) {
         $categories[] = $catRow;
     }
 }
@@ -86,20 +86,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $deleteId = (int) $_POST['delete_id'];
 
             if ($deleteId > 0) {
-                $stmt = $conn->prepare(
+                $stmt = $pdo->prepare(
                     "DELETE FROM notices WHERE notice_id = ?"
                 );
 
-                $stmt->bind_param("i", $deleteId);
-
-                if ($stmt->execute()) {
+                if ($stmt->execute([$deleteId])) {
                     header("Location: index.php");
                     exit;
                 } else {
-                    $message = 'Could not delete notice.';
+                    $message = "Could not delete notice.";
                 }
-
-                $stmt->close();
             }
 
         /* UPDATE NOTICE */
@@ -119,28 +115,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             } else {
 
-                $stmt = $conn->prepare(
+                $stmt = $pdo->prepare(
                     "UPDATE notices
                      SET title = ?, content = ?, priority = ?
                      WHERE notice_id = ?"
                 );
 
-                $stmt->bind_param(
-                    "sssi",
+                if ($stmt->execute([
                     $title,
                     $content,
                     $priority,
                     $updateId
-                );
-
-                if ($stmt->execute()) {
+                ])) {
                     header("Location: index.php");
                     exit;
                 } else {
-                    $message = 'Could not update notice.';
+                    $message = "Could not update notice.";
                 }
-
-                $stmt->close();
             }
 
         /* CREATE NOTICE */
@@ -162,29 +153,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $categoryId = 4;
                 $userId = (int) $_SESSION['user_id'];
 
-                $stmt = $conn->prepare(
+                $stmt = $pdo->prepare(
                     "INSERT INTO notices
                      (title, content, category_id, priority, user_id)
                      VALUES (?, ?, ?, ?, ?)"
                 );
 
-                $stmt->bind_param(
-                    "ssisi",
+                if ($stmt->execute([
                     $title,
                     $content,
                     $categoryId,
                     $priority,
                     $userId
-                );
-
-                if ($stmt->execute()) {
+                ])) {
                     header("Location: index.php");
                     exit;
                 } else {
-                    $message = 'Could not save notice.';
+                    $message = "Could not save notice.";
                 }
-
-                $stmt->close();
             }
         }
     }
@@ -202,19 +188,16 @@ if (isset($_GET['edit_id'])) {
 
     if ($editId > 0) {
 
-        $stmt = $conn->prepare(
+        $stmt = $pdo->prepare(
             "SELECT notice_id, title, content, priority
              FROM notices
              WHERE notice_id = ?"
         );
 
-        $stmt->bind_param("i", $editId);
-        $stmt->execute();
+        $stmt->execute([$editId]);
+        $editingNotice = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        $res = $stmt->get_result();
-        $editingNotice = $res->fetch_assoc();
-
-        $stmt->close();
+        $stmt->closeCursor();
     }
 }
 
@@ -281,20 +264,10 @@ if (!empty($whereClauses)) {
 
 $sql .= " ORDER BY n.created_at DESC";
 
-$stmt = $conn->prepare($sql);
+$stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
 
-$result = false;
-
-if ($stmt) {
-
-    if ($paramTypes !== '') {
-        $stmt->bind_param($paramTypes, ...$params);
-    }
-
-    $stmt->execute();
-
-    $result = $stmt->get_result();
-}
+    $result = $stmt;
 
 ?>
 

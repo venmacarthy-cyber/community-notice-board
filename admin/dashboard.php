@@ -1,32 +1,33 @@
 <?php
-require_once "auth.php";
+require_once __DIR__ .  '/../includes/auth.php';
+require_once __DIR__ . '/../includes/database.php';
 
-$totalUsers = $conn->query(
+$totalUsers = $pdo->query(
     "SELECT COUNT(*) AS total FROM users"
-)->fetch_assoc()['total'];
+)->fetch(PDO::FETCH_ASSOC)['total'];
 
-$totalNotices = $conn->query(
+$totalNotices = $pdo->query(
     "SELECT COUNT(*) AS total FROM notices"
-)->fetch_assoc()['total'];
+)->fetch(PDO::FETCH_ASSOC)['total'];
 
-$totalComments = $conn->query(
+$totalComments = $pdo->query(
     "SELECT COUNT(*) AS total FROM comments"
-)->fetch_assoc()['total'];
+)->fetch(PDO::FETCH_ASSOC)['total'];
 
-$pendingComments = $conn->query(
+$pendingComments = $pdo->query(
     "SELECT COUNT(*) AS total
      FROM comments WHERE status = 'pending'"
-)->fetch_assoc()['total'];
+)->fetch(PDO::FETCH_ASSOC)['total'];
 
-$recentComments = $conn->query(
+$recentComments = $pdo->query(
     "SELECT c.comment_id, c.content, c.status, c.created_at,
             u.username, n.title
      FROM comments c
      JOIN users u ON c.user_id = u.user_id
      JOIN notices n ON c.notice_id = n.notice_id
      ORDER BY c.created_at DESC
-     LIMIT 5"
-);
+     LIMIT 5
+     ")->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
 <!DOCTYPE html>
@@ -49,7 +50,7 @@ $recentComments = $conn->query(
 
 <div class="main">
     <h1>Admin Dashboard</h1>
-    <p>Welcome, <?php echo htmlspecialchars($admin['username']); ?>!</p>
+    <p>Welcome, <?php echo htmlspecialchars($_SESSION['username'] ?? 'Admin'); ?>!</p>
 
     <div class="cards">
         <div class="card">
@@ -84,7 +85,7 @@ $recentComments = $conn->query(
             <th>Date</th>
         </tr>
 
-        <?php while ($row = $recentComments->fetch_assoc()): ?>
+        <?php foreach ($recentComments as $row): ?>
         <tr>
             <td><?php echo htmlspecialchars($row['username']); ?></td>
             <td><?php echo htmlspecialchars($row['title']); ?></td>
@@ -92,7 +93,7 @@ $recentComments = $conn->query(
             <td><?php echo htmlspecialchars($row['status']); ?></td>
             <td><?php echo htmlspecialchars($row['created_at']); ?></td>
         </tr>
-        <?php endwhile; ?>
+        <?php endforeach; ?>
     </table>
 </div>
 

@@ -16,18 +16,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     } else {
 
-        $stmt = $conn->prepare(
+        $stmt = $pdo->prepare(
             "SELECT user_id, username, email, password, role, status
              FROM users
              WHERE email = ?
              LIMIT 1"
         );
 
-        $stmt->bind_param("s", $email);
-        $stmt->execute();
-
-        $result = $stmt->get_result();
-        $user = $result->fetch_assoc();
+        $stmt->execute([$email]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$user) {
             $error = 'Invalid email or password.';
@@ -47,12 +44,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['email'] = $user['email'];
             $_SESSION['role'] = $user['role'];
 
-            $stmt->close();
+            $stmt->closeCursor();
 
             if ($user['role'] === 'admin') {
-                header('Location: admin/dashboard.php');
+                header("Location: /community-notice-board/admin/dashboard.php");
             } else {
-                header('Location: index.php');
+                header("Location: /community-notice-board/index.php");
             }
 
             exit;
