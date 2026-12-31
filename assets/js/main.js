@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", function () {
     ===================================== */
 
     const sidebar = document.querySelector(".sidebar");
-    const menuToggle = document.querySelector(".menu-toggle, .menu-btn");
+    const menuToggle = document.querySelector(".menu-btn");
     const sidebarOverlay = document.querySelector(".sidebar-overlay");
 
     function openSidebar() {
@@ -819,4 +819,215 @@ document.addEventListener("DOMContentLoaded", function () {
 
     console.log("CNBS Admin JavaScript loaded.");
 
+});
+
+const profileUpload = document.getElementById('profileUpload');
+
+if (profileUpload) {
+    profileUpload.addEventListener('change', function () {
+        const file = this.files[0];
+
+        if (file) {
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+                const picture = document.querySelector(
+                    '.profile-placeholder'
+                );
+
+                picture.innerHTML = '';
+
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.alt = 'Profile Picture';
+
+                picture.appendChild(img);
+            };
+
+            reader.readAsDataURL(file);
+        }
+    });
+}
+
+// FUNCTIONAL CALENDAR
+    
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Automatically get today's date
+    let currentDate = new Date();
+
+    const monthElement = document.getElementById("calendar-month");
+    const calendarGrid = document.getElementById("calendar-grid");
+    const previousButton = document.getElementById("prev-month");
+    const nextButton = document.getElementById("next-month");
+    const selectedDateText = document.getElementById("selected-date");
+
+    if (!monthElement || !calendarGrid ||
+        !previousButton || !nextButton || !selectedDateText) {
+        return;
+    }
+
+    function displayCalendar() {
+
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+
+        // Display month and year
+        monthElement.textContent = currentDate.toLocaleDateString(
+            "en-US",
+            {
+                month: "long",
+                year: "numeric"
+            }
+        );
+
+        calendarGrid.innerHTML = "";
+
+        // Weekday headings
+        const weekdays = [
+            "Sun", "Mon", "Tue", "Wed",
+            "Thu", "Fri", "Sat"
+        ];
+
+        weekdays.forEach(day => {
+            const heading = document.createElement("span");
+            heading.textContent = day;
+            heading.classList.add("weekday");
+            calendarGrid.appendChild(heading);
+        });
+
+        // Find first weekday of the month
+        const firstDay = new Date(year, month, 1).getDay();
+
+        // Find total days in the month
+        const totalDays = new Date(year, month + 1, 0).getDate();
+
+        // Empty spaces before the first date
+        for (let i = 0; i < firstDay; i++) {
+            const empty = document.createElement("span");
+            empty.classList.add("empty-day");
+            calendarGrid.appendChild(empty);
+        }
+
+        // Generate every date
+        const today = new Date();
+
+        for (let day = 1; day <= totalDays; day++) {
+
+            const dateButton = document.createElement("button");
+
+            dateButton.type = "button";
+            dateButton.textContent = day;
+            dateButton.classList.add("calendar-day");
+
+            // Check whether this is today's date
+            const isToday =
+                day === today.getDate() &&
+                month === today.getMonth() &&
+                year === today.getFullYear();
+
+            if (isToday) {
+                dateButton.classList.add("today");
+            }
+
+            // Make every date clickable - select a date range
+dateButton.addEventListener("click", function () {
+
+    const clickedDate = new Date(year, month, day);
+
+    const formattedDate =
+        year + "-" +
+        String(month + 1).padStart(2, "0") + "-" +
+        String(day).padStart(2, "0");
+
+    const fromInput = document.getElementById("from-date");
+    const toInput = document.getElementById("to-date");
+
+    // First click: select starting date
+    if (!fromInput.value || toInput.value) {
+
+        fromInput.value = formattedDate;
+        toInput.value = "";
+
+    } else {
+
+        // Second click: select ending date
+        if (formattedDate < fromInput.value) {
+            toInput.value = fromInput.value;
+            fromInput.value = formattedDate;
+        } else {
+            toInput.value = formattedDate;
+        }
+    }
+
+    // Display selected dates
+    const selectedDateText =
+        document.getElementById("selected-date");
+
+    if (toInput.value) {
+
+        selectedDateText.textContent =
+            "From: " + fromInput.value +
+            " | To: " + toInput.value;
+
+    } else {
+
+        selectedDateText.textContent =
+            "Starting date: " + fromInput.value +
+            " | Now select an ending date.";
+    }
+
+    // Highlight selected dates
+    document.querySelectorAll(".calendar-day")
+        .forEach(button => {
+            button.classList.remove("selected");
+        });
+
+    dateButton.classList.add("selected");
+
+});
+
+            calendarGrid.appendChild(dateButton);
+        }
+    }
+
+    // Previous month
+    previousButton.addEventListener("click", function () {
+        currentDate.setMonth(currentDate.getMonth() - 1);
+        displayCalendar();
+    });
+
+    // Next month
+    nextButton.addEventListener("click", function () {
+        currentDate.setMonth(currentDate.getMonth() + 1);
+        displayCalendar();
+    });
+
+    // Show calendar immediately
+    displayCalendar();
+
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+    const topbarSearch = document.querySelector(".topbar-search");
+
+    if (!topbarSearch) return;
+
+    topbarSearch.addEventListener("submit", function (event) {
+        // Allow normal form submission when Enter or Search is pressed.
+    });
+});
+document.addEventListener("DOMContentLoaded", function () {
+    const viewAllButton = document.getElementById("viewAllNotices");
+
+    if (!viewAllButton) return;
+
+    viewAllButton.addEventListener("click", function () {
+        document.querySelectorAll(".extra-notice").forEach(notice => {
+            notice.style.display = "flex";
+        });
+
+        viewAllButton.style.display = "none";
+    });
 });

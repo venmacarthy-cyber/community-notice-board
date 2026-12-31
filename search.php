@@ -52,50 +52,16 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === '1') {
 
     $sql .= " ORDER BY n.created_at DESC";
 
-    $stmt = $conn->prepare($sql);
+    $stmt = $pdo->prepare($sql);
 
-    if (!$stmt) {
-        echo json_encode([
-            'success' => false,
-            'message' => 'Search query could not be prepared.'
-        ]);
-        exit;
-    }
-
-    if ($types !== '') {
-        $bindParams = [$types];
-
-        foreach ($params as $key => $value) {
-            $bindParams[] = &$params[$key];
-        }
-
-        call_user_func_array(
-            [$stmt, 'bind_param'],
-            $bindParams
-        );
-    }
-
-    if (!$stmt->execute()) {
-        echo json_encode([
-            'success' => false,
-            'message' => 'Search failed.'
-        ]);
-        exit;
-    }
-
-    $result = $stmt->get_result();
-    $notices = [];
-
-    while ($row = $result->fetch_assoc()) {
-        $notices[] = $row;
-    }
+    $stmt->execute($params);
+        
+        $notices = $stmt->fetchAll(PDO::FETCH_ASSOC); 
 
     echo json_encode([
         'success' => true,
         'data' => $notices
     ]);
-
-    $stmt->close();
     exit;
 }
 ?>
@@ -113,8 +79,10 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === '1') {
 <body>
 <div class="dashboard">
 <aside class="sidebar">
-<h2>CNBS</h2>
-<div class="user-info"><div class="avatar-icon" aria-hidden="true">♙</div><span>User</span><a href="user/profile.php">Edit Profile</a></div>
+<img src="../assets/images/cnbs-logo.jpeg"
+     alt="CNBS Logo"
+     class="sidebar-logo">
+<div class="user-info"><div class="avatar-icon" aria-hidden="true">♙</div><span><?php echo htmlspecialchars($_SESSION['username'] ?? 'User'); ?></span><a href="user/profile.php">Edit Profile</a></div>
 <nav><a class="active" href="index.php">Home</a>
 <a href="user/my-notices.php">My Notices</a>
 <a href="user/bookmarks.php">Bookmarks</a>
@@ -132,9 +100,13 @@ if (isset($_GET['ajax']) && $_GET['ajax'] === '1') {
 <select name="category" id="category">
 <option value="all">All Categories</option>
 <?php
-$categories = $conn->query("SELECT name FROM categories ORDER BY name");
-while ($cat = $categories->fetch_assoc()):
-    $name = htmlspecialchars($cat['name'], ENT_QUOTES, 'UTF-8');
+$categories = $pdo->query("SELECT name FROM categories ORDER BY name");
+&categories = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+foreach ($categories as $name) {
+    $safeName = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+    echo '<option value="' . $safeName . '">' . $safeName . '</option>';
+}
 ?>
 <option value="<?= $name ?>"><?= $name ?></option>
 <?php endwhile; ?>

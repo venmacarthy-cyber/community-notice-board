@@ -80,16 +80,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <title>CNBS - Register</title>
 
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
 </head>
 
 <body class="auth-page">
 
     <header class="auth-header">
 
-        <h2>CNBS</h2>
-
+   <div class="auth-logo">
+    <img src="assets/images/cnbs-logo.jpeg"
+         alt="CNBS Logo"
+         class="auth-page-logo">
+</div>
         <p>
             Already have an account?
             <a href="login.php">Log In</a>

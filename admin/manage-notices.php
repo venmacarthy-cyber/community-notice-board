@@ -1,5 +1,7 @@
 <?php
-require_once "auth.php";
+require_once __DIR__ . "/../includes/auth.php";
+require_once __DIR__ . '/../includes/database.php';
+requireRole(['community_manager', 'admin']);
 
 $error = "";
 
@@ -13,12 +15,13 @@ if (isset($_POST['add_notice'])) {
 
     $validPriorities = ['High', 'Medium', 'Low'];
 
-    $categoryStmt = $conn->prepare(
+    $categoryStmt = $pdo->prepare(
         "SELECT category_id FROM categories WHERE category_id = ?"
     );
-    $categoryStmt->bind_param("i", $category_id);
-    $categoryStmt->execute();
-    $categoryExists = $categoryStmt->get_result()->fetch_assoc();
+   
+    $categoryStmt->execute([$category_id]);
+
+    $categoryExists = $categoryStmt->fetch(PDO::FETCH_assoc);
 
     if (
         $title === '' ||
@@ -29,22 +32,20 @@ if (isset($_POST['add_notice'])) {
     ) {
         $error = "Please enter valid notice information.";
     } else {
-        $stmt = $conn->prepare(
+        $stmt = $pdo->prepare(
             "INSERT INTO notices
              (title, content, category_id, priority, user_id)
              VALUES (?, ?, ?, ?, ?)"
         );
 
-        $stmt->bind_param(
-            "ssisi",
+        $stmt->execute([
             $title,
             $content,
             $category_id,
             $priority,
             $user_id
-        );
+        ]);
 
-        $stmt->execute();
 
         header("Location: manage-notices.php");
         exit();
@@ -56,12 +57,11 @@ if (isset($_POST['delete_notice'])) {
     $notice_id = (int) ($_POST['notice_id'] ?? 0);
 
     if ($notice_id > 0) {
-        $stmt = $conn->prepare(
+        $stmt = $pdo->prepare(
             "DELETE FROM notices WHERE notice_id = ?"
         );
 
-        $stmt->bind_param("i", $notice_id);
-        $stmt->execute();
+        $stmt->execute([$notice_id]);
     }
 
     header("Location: manage-notices.php");
@@ -69,38 +69,60 @@ if (isset($_POST['delete_notice'])) {
 }
 
 // Get categories
-$categories = $conn->query(
+$categories = $pdo->query(
     "SELECT category_id, name FROM categories ORDER BY name"
-);
+)->fetchAll(PDO::FETCH_ASSOC);
 
 // Get notices
-$notices = $conn->query(
+$notices = $pdo->query(
     "SELECT n.notice_id, n.title, n.content, n.priority,
             n.created_at, c.name AS category
      FROM notices n
      JOIN categories c ON n.category_id = c.category_id
      ORDER BY n.created_at DESC"
-);
+)->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
 <!DOCTYPE html>
 <html>
 <head>
     <title>Manage Notices</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assests/css/responsive.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
 </head>
 <body>
+<div class="admin-layout">
+<aside class="sidebar">
 
-<div class="sidebar">
-    <h2>CNBS Admin</h2>
-    <a href="dashboard.php">Dashboard</a>
-    <a href="manage-notices.php">Manage Notices</a>
-    <a href="manage-users.php">Manage Users</a>
-    <a href="manage-comments.php">Manage Comments</a>
-    <a href="logout.php">Logout</a>
-</div>
+    <img src="../assets/images/cnbs-logo.jpeg"
+     alt="CNBS Logo"
+     class="sidebar-logo">
 
-<div class="main">
+    <div class="user-info">
+        <a href="../user/profile.php" class="user-profile-link">
+            <i class="fa-regular fa-user"></i>
+            <span>
+                <?= htmlspecialchars($_SESSION['username'] ?? 'User') ?>
+            </span>
+        </a>
+    </div>
+
+    <nav>
+        <a href="../index.php">Home</a>
+        <a href="../user/my-notices.php">My Notices</a>
+        <a href="../user/bookmarks.php">Bookmarks</a>
+
+        <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
+            <a href="../admin/dashboard.php">Admin Portal</a>
+        <?php endif; ?>
+    </nav>
+
+</aside>
+
+<div class="main-content">
+    <p style="color: red; font-size: 24px;">MAIN CONTENT TEST</p>
     <h1>Manage Notices</h1>
 
     <h2>Add New Notice</h2>

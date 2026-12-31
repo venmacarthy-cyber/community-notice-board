@@ -7,23 +7,23 @@ $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $email = strtolower(trim($_POST['email'] ?? ''));
-    $password = $_POST['password'] ?? '';
+    $login = trim($_POST['email'] ?? '');
+$password = $_POST['password'] ?? '';
 
-    if ($email === '' || $password === '') {
+    if ($login === '' || $password === '') {
 
         $error = 'Please enter both email and password.';
 
     } else {
 
         $stmt = $pdo->prepare(
-            "SELECT user_id, username, email, password, role, status
-             FROM users
-             WHERE email = ?
-             LIMIT 1"
-        );
+    "SELECT user_id, username, email, password, role, status
+     FROM users
+     WHERE email = ? OR username = ?
+     LIMIT 1"
+);
 
-        $stmt->execute([$email]);
+$stmt->execute([$login, $login]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$user) {
@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
-        $stmt->close();
+        $stmt->closeCursor();
     }
 }
 ?>
@@ -78,7 +78,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <header class="auth-header">
 
-        <h2>CNBS</h2>
+       <div class="auth-logo">
+    <img src="assets/images/cnbs-logo.jpeg"
+         alt="CNBS Logo"
+         class="auth-page-logo">
+</div>
 
         <p>
             Don't have an account?
@@ -102,12 +106,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <form id="loginForm" action="login.php" method="POST">
 
             <input
-                type="email"
-                name="email"
-                placeholder="Email"
-                required
-            >
-
+    type="text"
+    name="email"
+    placeholder="Email / Username"
+    autocomplete="username"
+    required
+>
             <input
                 type="password"
                 name="password"
@@ -117,12 +121,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <div class="form-options">
 
-                <label>
-                    <input type="checkbox" name="remember">
-                    Remember me
-                </label>
+    <label>
+        <input type="checkbox" name="remember">
+        Remember me
+    </label>
 
-            </div>
+    <a href="#" class="forgot-password">
+        Forgot Password?
+    </a>
+
+</div>
 
 
 
@@ -132,12 +140,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         </form>
 
-        <p class="or">Or</p>
-
-        <p>
-            Don't have an account?
-            <a href="register.php">Register here</a>
-        </p>
+       <div class="login-divider">
+    <span>OR</span>
+</div>
 
     </main>
 

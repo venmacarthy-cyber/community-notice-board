@@ -1,5 +1,9 @@
 <?php
-require_once "auth.php";
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/database.php';
+
+checkLogin();
+requireRole(['admin']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $user_id = (int) ($_POST['user_id'] ?? 0);
@@ -12,44 +16,55 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ) {
         $status = $action === 'activate' ? 'active' : 'inactive';
 
-        $stmt = $conn->prepare(
+        $stmt = $pdo->prepare(
             "UPDATE users
              SET status = ?
              WHERE user_id = ? AND role = 'resident'"
         );
 
-        $stmt->bind_param("si", $status, $user_id);
-        $stmt->execute();
+        $stmt->execute([$status, $user_id]);
     }
 
     header("Location: manage-users.php");
     exit();
 }
 
-$users = $conn->query(
+$users = $pdo->query(
     "SELECT user_id, username, email, role, status, created_at
      FROM users ORDER BY user_id ASC"
-);
+)->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
 <!DOCTYPE html>
 <html>
 <head>
     <title>Manage Users</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
+<aside class="sidebar">
+<img src="../assets/images/cnbs-logo.jpeg"
+     alt="CNBS Logo"
+     class="sidebar-logo">
 
-<div class="sidebar">
-    <h2>CNBS Admin</h2>
-    <a href="dashboard.php">Dashboard</a>
-    <a href="manage-notices.php">Manage Notices</a>
-    <a href="manage-users.php">Manage Users</a>
-    <a href="manage-comments.php">Manage Comments</a>
-    <a href="logout.php">Logout</a>
+<div class="user-info">
+    <a href="../user/profile.php" class="user-profile-link">
+        <i class="fa-regular fa-user"></i>
+        <span><?php echo htmlspecialchars($_SESSION['username'] ?? 'User'); ?></span>
+    </a>
 </div>
 
-<div class="main">
+<nav>
+<a href="../index.php">Home</a>
+<a href="../user/my-notices.php">My Notices</a>
+<a href="../user/bookmarks.php">Bookmarks</a>
+<?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
+    <a href="../admin/dashboard.php">Admin Portal</a>
+<?php endif; ?>
+</nav>
+</aside>
+<div class="main-content">
     <h1>Manage Users</h1>
 
     <table>
@@ -63,7 +78,7 @@ $users = $conn->query(
             <th>Action</th>
         </tr>
 
-        <?php while ($row = $users->fetch_assoc()): ?>
+        <?php foreach ($users as $row): ?>
         <tr>
             <td><?php echo $row['user_id']; ?></td>
             <td><?php echo htmlspecialchars($row['username']); ?></td>
@@ -92,7 +107,7 @@ $users = $conn->query(
                 <?php endif; ?>
             </td>
         </tr>
-        <?php endwhile; ?>
+        <?php endforeach; ?>
     </table>
 </div>
 

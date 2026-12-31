@@ -41,7 +41,7 @@ $searchKeyword = trim($_GET['q'] ?? '');
 
 $selectedCategory = (
     isset($_GET['category_id']) && $_GET['category_id'] !== ''
-) ? (int) $_GET['category_id'] : 0;
+) ? (int) $_GET['category_id'] : '';
 
 $selectedPriority = $_GET['priority'] ?? '';
 
@@ -75,8 +75,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!hash_equals($_SESSION['csrf_token'], $submittedToken)) {
         $message = 'Invalid security token. Please refresh the page.';
 
-    } elseif (!$isLoggedIn) {
-        $message = 'Please log in before managing notices.';
+    } elseif (!$isLoggedIn || ($_SESSION['role'] ?? '') !== 'admin') {
+        $message = 'Only administrators can manage notices.';
 
     } else {
 
@@ -264,10 +264,12 @@ if (!empty($whereClauses)) {
 
 $sql .= " ORDER BY n.created_at DESC";
 
+echo "<pre>";
+echo "</pre>";
 $stmt = $pdo->prepare($sql);
-    $stmt->execute($params);
+$stmt->execute($params);
 
-    $result = $stmt;
+$notices = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 ?>
 
@@ -282,45 +284,89 @@ $stmt = $pdo->prepare($sql);
 
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 
 <body>
 
 <div class="dashboard">
 
+    
     <aside class="sidebar">
+<img src="assets/images/cnbs-logo.jpeg"
+     alt="CNBS Logo"
+     class="sidebar-logo">
 
-        <h2>CNBS</h2>
+<div class="user-info">
+    <a href="/community-notice-board/user/profile.php" class="user-profile-link">
+        <i class="fa-regular fa-user"></i>
+     <span><?php echo htmlspecialchars($_SESSION['username'] ?? 'User'); ?></span>
+    </a>
+</div>
 
-        <div class="user-info">
-            <div class="avatar-icon" aria-hidden="true">♙</div>
-
-            <span>User</span>
-
-            <a href="user/profile.php">Edit Profile</a>
-        </div>
-
-        <nav>
-            <a class="active" href="index.php">Home</a>
-            <a href="user/my-notices.php">My Notices</a>
-            <a href="user/bookmarks.php">Bookmarks</a>
-            <a href="admin/dashboard.php">Admin Portal</a>
-        </nav>
-
-    </aside>
+<nav>
+<a href="index.php">Home</a>
+<a href="user/my-notices.php">My Notices</a>
+<a href="user/bookmarks.php">Bookmarks</a>
+<?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
+    <a href="admin/dashboard.php">Admin Portal</a>
+<?php endif; ?>
+</nav>
+</aside>
 
     <main class="main-content">
 
-        <header class="topbar">
+<!-- TOP SEARCH BAR -->
+<header class="topbar">
+    <form id="searchForm" class="topbar-search" method="GET" action="index.php">
 
-            <button class="menu-btn" type="button"
-                    aria-label="Toggle navigation">☰</button>
+    <!-- Search input -->
+    <i class="fas fa-search"></i>
 
-            <input type="search"
-                   placeholder="Search"
-                   aria-label="Search">
+    <input
+        type="search"
+        name="q"
+        placeholder="Search notices..."
+        value="<?php echo htmlspecialchars($searchKeyword, ENT_QUOTES, 'UTF-8'); ?>"
+    >
 
-        </header>
+    <button type="submit" class="search-btn">Search</button>
+
+<a href="index.php" class="reset-btn">Reset</a>
+
+    <!-- Category and Priority dropdowns go here -->
+     <?php if ($searchKeyword !== ''): ?>
+                        
+<div class="search-filter-options">
+
+    <select name="category_id">
+        <option value="">All Categories</option>
+
+        <?php foreach ($categories as $cat): ?>
+            <option
+                value="<?php echo (int) $cat['category_id']; ?>"
+                <?php echo $selectedCategory !== '' && $selectedCategory === (int) $cat['category_id'] ? 'selected' : ''; ?>>
+                <?php echo htmlspecialchars($cat['name'], ENT_QUOTES, 'UTF-8'); ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+
+    <select name="priority">
+        <option value="">All Priorities</option>
+
+        <option value="Low" <?php echo $selectedPriority === 'Low' ? 'selected' : ''; ?>>Low</option>
+        <option value="Medium" <?php echo $selectedPriority === 'Medium' ? 'selected' : ''; ?>>Medium</option>
+        <option value="High" <?php echo $selectedPriority === 'High' ? 'selected' : ''; ?>>High</option>
+    </select>
+
+</div>
+
+                    <?php endif; ?>
+
+
+</form>
+</header>
+
 
         <!-- EMERGENCY BANNER -->
 
@@ -341,7 +387,14 @@ $stmt = $pdo->prepare($sql);
 
             <section class="notices">
 
-                <h2>Latest Notices</h2>
+            <div class="home-section-heading">
+    <div class="latest-notices-header">
+    <h2>Latest Notices</h2>
+
+    
+</div>
+   
+</div>
 
                 <?php if ($message !== ''): ?>
                     <p style="color: red;">
@@ -349,184 +402,23 @@ $stmt = $pdo->prepare($sql);
                     </p>
                 <?php endif; ?>
 
-                <!-- SEARCH AND FILTER FORM -->
-
-                <form method="GET" action="index.php">
-
-                    <h3>Search &amp; Filter Notices</h3>
-
-                    <p>
-                        <label>Keyword:</label><br>
-
-                        <input
-                            type="text"
-                            name="q"
-                            value="<?php echo htmlspecialchars($searchKeyword, ENT_QUOTES, 'UTF-8'); ?>"
-                            placeholder="Search title or content..."
-                        >
-                    </p>
-
-                    <p>
-                        <label>Category:</label><br>
-
-                        <select name="category_id">
-
-                            <option value="">All Categories</option>
-
-                            <?php foreach ($categories as $cat): ?>
-
-                                <option
-                                    value="<?php echo (int) $cat['category_id']; ?>"
-                                    <?php echo $selectedCategory === (int) $cat['category_id'] ? 'selected' : ''; ?>
-                                >
-                                    <?php echo htmlspecialchars($cat['name'], ENT_QUOTES, 'UTF-8'); ?>
-                                </option>
-
-                            <?php endforeach; ?>
-
-                        </select>
-                    </p>
-
-                    <p>
-                        <label>Priority:</label><br>
-
-                        <select name="priority">
-
-                            <option value="">All Priorities</option>
-
-                            <option value="Low"
-                                <?php echo $selectedPriority === 'Low' ? 'selected' : ''; ?>>
-                                Low
-                            </option>
-
-                            <option value="Medium"
-                                <?php echo $selectedPriority === 'Medium' ? 'selected' : ''; ?>>
-                                Medium
-                            </option>
-
-                            <option value="High"
-                                <?php echo $selectedPriority === 'High' ? 'selected' : ''; ?>>
-                                High
-                            </option>
-
-                        </select>
-                    </p>
-
-                    <p>
-                        <label>From Date:</label><br>
-
-                        <input
-                            type="date"
-                            name="from_date"
-                            value="<?php echo htmlspecialchars($fromDate, ENT_QUOTES, 'UTF-8'); ?>"
-                        >
-                    </p>
-
-                    <p>
-                        <label>To Date:</label><br>
-
-                        <input
-                            type="date"
-                            name="to_date"
-                            value="<?php echo htmlspecialchars($toDate, ENT_QUOTES, 'UTF-8'); ?>"
-                        >
-                    </p>
-
-                    <button type="submit">Search / Filter</button>
-
-                    <a href="index.php">Reset</a>
-
-                </form>
-
-                <!-- CREATE AND UPDATE FORM -->
-
-                <form method="POST" action="index.php">
-
-                    <input
-                        type="hidden"
-                        name="csrf_token"
-                        value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>"
-                    >
-
-                    <?php if ($editingNotice): ?>
-
-                        <input
-                            type="hidden"
-                            name="update_id"
-                            value="<?php echo (int) $editingNotice['notice_id']; ?>"
-                        >
-
-                    <?php endif; ?>
-
-                    <h3>
-                        <?php echo $editingNotice ? 'Edit Notice' : 'Post a New Notice'; ?>
-                    </h3>
-
-                    <p>
-                        <label>Title:</label><br>
-
-                        <input
-                            type="text"
-                            name="title"
-                            value="<?php echo htmlspecialchars($editingNotice['title'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
-                            required
-                        >
-                    </p>
-
-                    <p>
-                        <label>Priority:</label><br>
-
-                        <?php $currentPriority = $editingNotice['priority'] ?? 'Medium'; ?>
-
-                        <select name="priority">
-
-                            <option value="Low"
-                                <?php echo $currentPriority === 'Low' ? 'selected' : ''; ?>>
-                                Low
-                            </option>
-
-                            <option value="Medium"
-                                <?php echo $currentPriority === 'Medium' ? 'selected' : ''; ?>>
-                                Medium
-                            </option>
-
-                            <option value="High"
-                                <?php echo $currentPriority === 'High' ? 'selected' : ''; ?>>
-                                High
-                            </option>
-
-                        </select>
-                    </p>
-
-                    <p>
-                        <label>Content:</label><br>
-
-                        <textarea
-                            name="content"
-                            rows="4"
-                            required
-                        ><?php echo htmlspecialchars($editingNotice['content'] ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea>
-                    </p>
-
-                    <button type="submit">
-                        <?php echo $editingNotice ? 'Save Changes' : 'Publish Notice'; ?>
-                    </button>
-
-                    <?php if ($editingNotice): ?>
-
-                        <a href="index.php">Cancel</a>
-
-                    <?php endif; ?>
-
-                </form>
+               
 
                 <!-- DISPLAY NOTICES -->
 
-                <?php if ($result && $result->num_rows > 0): ?>
+                <?php if (!empty($notices)): ?>
 
-                    <?php while ($row = $result->fetch_assoc()): ?>
+                    <?php
+$noticeCount = 0;
+foreach ($notices as $row):
+    $noticeCount++;
+?>
 
-                        <article class="notice-card">
+                       <a href="view-notice.php?id=<?php echo (int)$row['notice_id']; ?>"
+   class="notice-card home-notice-card <?php echo ($noticeCount > 4) ? 'extra-notice' : ''; ?>">
+
+                       <div class="home-notice-image"></div>
+                       <div class="home-notice-info">
 
                             <h3>
                                 <?php echo htmlspecialchars($row['title']); ?>
@@ -551,39 +443,17 @@ $stmt = $pdo->prepare($sql);
                                 <?php echo htmlspecialchars($row['created_at']); ?>
                             </small>
 
-                            <div>
+                    </div>
+                    <span class="notice-arrow">›</span>
 
-                                <a href="index.php?edit_id=<?php echo (int) $row['notice_id']; ?>">
-                                    Edit
-                                </a>
+                    </a>
 
-                                <form
-                                    method="POST"
-                                    action="index.php"
-                                    onsubmit="return confirm('Delete this notice?');"
-                                >
-
-                                    <input
-                                        type="hidden"
-                                        name="csrf_token"
-                                        value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>"
-                                    >
-
-                                    <input
-                                        type="hidden"
-                                        name="delete_id"
-                                        value="<?php echo (int) $row['notice_id']; ?>"
-                                    >
-
-                                    <button type="submit">Delete</button>
-
-                                </form>
-
-                            </div>
-
-                        </article>
-
-                    <?php endwhile; ?>
+                    <?php endforeach; ?>
+                    <?php if (count($notices) > 4): ?>
+    <button type="button" id="viewAllNotices">
+        View All →
+    </button>
+<?php endif; ?>
 
                 <?php else: ?>
 
@@ -593,39 +463,62 @@ $stmt = $pdo->prepare($sql);
 
             </section>
 
-            <!-- CALENDAR -->
+            
 
-            <section class="calendar">
+<!-- CALENDAR -->
+<section class="calendar">
+    <h2>Calendar</h2>
 
-                <h2>Calendar</h2>
+    <div class="calendar-head">
+        <button type="button" id="prev-month"
+                aria-label="Previous month">
+            &#10094;
+        </button>
 
-                <div class="calendar-head">
-                    <span>‹</span>
-                    <span>December 2026</span>
-                    <span>›</span>
-                </div>
+        <h3 id="calendar-month">Loading...</h3>
 
-                <div class="calendar-grid">
+        <button type="button" id="next-month"
+                aria-label="Next month">
+            &#10095;
+        </button>
+    </div>
 
-                    <span>S</span><span>M</span><span>T</span>
-                    <span>W</span><span>T</span><span>F</span>
-                    <span>S</span>
+    <div class="calendar-grid" id="calendar-grid">
+        <!-- JavaScript generates weekdays and dates here -->
+    </div>
 
-                    <span>1</span><span>2</span><span>3</span>
-                    <span>4</span><span>5</span><span>6</span>
-                    <span>7</span><span>8</span><span>9</span>
-                    <span>10</span><span>11</span><span>12</span>
-                    <span>13</span><span>14</span><span>15</span>
-                    <span>16</span><span>17</span><span>18</span>
-                    <span>19</span><span>20</span><span>21</span>
-                    <span>22</span><span>23</span><span>24</span>
-                    <span>25</span><span>26</span><span>27</span>
-                    <span>28</span><span>29</span><span>30</span>
-                    <span>31</span>
+    <form method="GET" action="index.php" id="calendar-date-form">
 
-                </div>
+    <!-- Preserve existing search filters -->
+    <input type="hidden" name="q"
+           value="<?= htmlspecialchars($searchKeyword, ENT_QUOTES, 'UTF-8') ?>">
 
-            </section>
+    <input type="hidden" name="category_id"
+           value="<?= (int)$selectedCategory ?>">
+
+    <input type="hidden" name="priority"
+           value="<?= htmlspecialchars($selectedPriority, ENT_QUOTES, 'UTF-8') ?>">
+
+    <!-- Selected date range -->
+    <input type="hidden" name="from_date" id="from-date"
+    value="<?= htmlspecialchars($fromDate, ENT_QUOTES, 'UTF-8') ?>">
+
+    <input type="hidden" name="to_date" id="to-date"
+    value="<?= htmlspecialchars($toDate, ENT_QUOTES, 'UTF-8') ?>">
+    
+
+    <p id="selected-date" class="selected-date">
+        Select a starting date, then an ending date.
+    </p>
+
+    <button type="submit" id="apply-date-filter">
+        Show Notices
+    </button>
+
+</form>
+</section>
+
+
 
         </div>
 
