@@ -1047,6 +1047,55 @@ textarea {
     border-radius: 5px;
 }
 
+.notice-filter {
+    display: flex;
+    gap: 25px;
+    margin: 20px 0 35px;
+}
+
+.filter-btn {
+    display: inline-block;
+    padding: 18px 35px;
+    border: 1px solid #333;
+    border-radius: 10px;
+    text-decoration: none;
+    color: black;
+    font-size: 20px;
+    background: white;
+}
+
+.filter-btn:hover {
+    background: #192e4d;
+    color: white;
+}
+
+.inline-form {
+    display: inline-block;
+}
+
+.inline-form button {
+    padding: 6px 10px;
+    margin: 2px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.inline-form button[name="approve_notice"] {
+    background: #192e4d;
+    color: white;
+}
+
+.inline-form button[name="archive_notice"] {
+    background: white;
+    color: black;
+}
+
+.inline-form button[name="delete_notice"] {
+    background: #dc3545;
+    color: white;
+}
+
+
 /* =========================================
    16. TABLE STYLING
 ========================================= */
@@ -3047,4 +3096,284 @@ td {
 .search-filters button[type="submit"]:hover,
 .search-filters a:hover {
     background-color: #244873;
+}
+
+/* =========================================
+   ADMIN - MANAGE CATEGORIES
+========================================= */
+
+.manage-categories {
+    width: 100%;
+    min-width: 0;
+    padding: 20px 25px;
+    box-sizing: border-box;
+}
+
+.manage-categories > h1 {
+    font-size: 24px;
+    margin-bottom: 8px;
+    color: #192F53;
+}
+
+.manage-categories > p {
+    font-size: 13px;
+    margin-bottom: 20px;
+    color: #666;
+}
+
+/* Category Forms */
+
+.manage-categories .category-form-card {
+    width: 100%;
+    max-width: 700px;
+    padding: 20px;
+    margin: 15px 0 20px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+.manage-categories .category-form-card h2 {
+    font-size: 18px;
+    margin-bottom: 18px;
+    color: #192F53;
+}
+
+.manage-categories .category-form-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.manage-categories .category-form-card label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.manage-categories .category-form-card input,
+.manage-categories .category-form-card textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+.manage-categories .category-form-card textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.manage-categories .category-form-card button {
+    width: fit-content;
+    background: #192F53;
+    color: white;
+    padding: 10px 18px;
+    margin-top: 8px;
+}
+
+.manage-categories .category-form-card button:hover {
+    background: #263F64;
+}
+
+/* Categories Table */
+
+.manage-categories .card {
+    width: 100%;
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+.manage-categories .card h2 {
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+
+.manage-categories table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.manage-categories th {
+    padding: 12px;
+    font-size: 12px;
+    background: #192F53;
+    color: white;
+}
+
+.manage-categories td {
+    padding: 12px;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.manage-categories td a {
+    display: inline-block;
+    padding: 7px 12px;
+    background: #315b91;
+    color: white;
+    border-radius: 5px;
+    margin: 3px;
+}
+
+.manage-categories td form {
+    display: inline-block;
+    margin: 3px;
+}
+
+.manage-categories td button {
+    background: #D93636;
+    color: white;
+    padding: 7px 12px;
+}
+
+/* =========================================
+   ADMIN - MANAGE NOTICES
+========================================= */
+
+.manage-notices {
+    width: 100%;
+    min-width: 0;
+    padding: 20px 25px;
+    box-sizing: border-box;
+}
+
+.manage-notices > h1 {
+    font-size: 24px;
+    color: #192F53;
+    margin-bottom: 20px;
+}
+
+.manage-notices > h2 {
+    font-size: 18px;
+    color: #192F53;
+    margin: 20px 0 15px;
+}
+
+/* Add Notice Form */
+
+.manage-notices .form-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 700px;
+    padding: 20px;
+    margin: 15px 0 30px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+    box-sizing: border-box;
+}
+
+.manage-notices .form-box label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 5px;
+}
+
+.manage-notices .form-box input,
+.manage-notices .form-box textarea,
+.manage-notices .form-box select {
+    display: block;
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+.manage-notices .form-box textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.manage-notices .form-box button {
+    width: fit-content;
+    margin-top: 10px;
+    background: #192F53;
+    color: white;
+    padding: 11px 20px;
+}
+
+.manage-notices .form-box button:hover {
+    background: #263F64;
+}
+
+/* Existing Notices Table */
+
+.manage-notices table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+.manage-notices th {
+    background: #192F53;
+    color: white;
+    padding: 12px;
+    font-size: 12px;
+}
+
+.manage-notices td {
+    padding: 12px;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.manage-notices td a {
+    color: #315b91;
+    font-weight: 600;
+}
+
+.manage-notices .inline-form {
+    display: inline-block;
+    margin-left: 8px;
+}
+
+.manage-notices .inline-form button {
+    background: #D93636;
+    color: white;
+    padding: 7px 12px;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+
+    .manage-categories,
+    .manage-notices {
+        padding: 15px;
+    }
+
+    .manage-categories .card,
+    .manage-categories .category-form-card {
+        max-width: 100%;
+        padding: 15px;
+    }
+
+    .manage-categories table,
+    .manage-notices table {
+        min-width: 600px;
+    }
+
+    .manage-categories .card {
+        overflow-x: auto;
+    }
+
+    .manage-notices {
+        overflow-x: auto;
+    }
+
+    .manage-notices .form-box {
+        max-width: 100%;
+    }
 }

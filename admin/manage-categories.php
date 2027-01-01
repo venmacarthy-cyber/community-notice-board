@@ -37,6 +37,7 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
 // Add a new category
 $message = '';
 
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_category'])) {
     $name = trim($_POST['name'] ?? '');
     $description = trim($_POST['description'] ?? '');
@@ -166,6 +167,19 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
     </nav>
 
 </aside>
+   </aside>
+
+<div class="main-content manage-categories">
+
+    <button class="menu-btn" type="button"
+        aria-label="Toggle sidebar"
+        aria-expanded="true">
+        ☰
+    </button>
+
+    <h1>Manage Categories</h1>
+    <p>View and manage notice categories.</p>
+
     <?php if ($editCategory): ?>
     <div class="card">
         <h2>Edit Category</h2>
@@ -215,13 +229,7 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
     <p><?= htmlspecialchars($message) ?></p>
 </div>
 <div class="main-content">
-    <button class="menu-btn" type="button"
-        aria-label="Toggle sidebar"
-        aria-expanded="true">
-    ☰
-</button>
-    <h1>Manage Categories</h1>
-    <p>View and manage notice categories.</p>
+   
 
     <div class="card">
         <h2>All Categories</h2>
