@@ -79,7 +79,10 @@ requireRole(['admin']);
         }
     </style>
 </head>
-<aside class="sidebar">
+
+<body>
+    <div class="dashboard">
+    <aside class="sidebar">
 <img src="../assets/images/cnbs-logo.jpeg"
      alt="CNBS Logo"
      class="sidebar-logo">
@@ -100,14 +103,16 @@ requireRole(['admin']);
 <?php endif; ?>
 </nav>
 </aside>
-<body>
+
+<main class="main-content">
 
     <div class="backup-container">
+
         <button class="menu-btn" type="button"
-        aria-label="Toggle sidebar"
-        aria-expanded="true">
-    ☰
-</button>
+                aria-label="Toggle sidebar"
+                aria-expanded="true">
+            ☰
+        </button>
 
         <h1>Database Backup & Restore</h1>
 
@@ -157,7 +162,13 @@ requireRole(['admin']);
             Restoring a database can replace existing data.
         </div>
 
-    </div>
+    </div> <!-- backup-container -->
+
+</main>
+
+</div> <!-- dashboard -->
+
+<script src="../assets/js/main.js"></script>
 
 </body>
 </html>
