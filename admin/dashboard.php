@@ -126,12 +126,11 @@ $recentComments = $pdo->query(
                     <p>View and manage user accounts.</p>
                 </a>
 
-                <a href="../includes/comments.php" class="card">
-                    <i class="fa-solid fa-comments"></i>
-                    <h3>Manage Comments</h3>
-                    <p>Review and manage comments.</p>
+                <a href="manage-comments.php" class="card">
+                   <i class="fa-solid fa-comments"></i>
+                   <h3>Manage Comments</h3>
+                   <p>Review and manage comments.</p>
                 </a>
-
                 
                 <a href="backup-restore.php" class="card">
     <i class="fas fa-database"></i>

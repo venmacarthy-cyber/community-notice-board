@@ -332,4 +332,3 @@ if ($action === 'delete') {
 
 fail('Unknown action.', 400);
 
-```
