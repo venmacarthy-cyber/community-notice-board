@@ -215,6 +215,11 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
     <p><?= htmlspecialchars($message) ?></p>
 </div>
 <div class="main-content">
+    <button class="menu-btn" type="button"
+        aria-label="Toggle sidebar"
+        aria-expanded="true">
+    ☰
+</button>
     <h1>Manage Categories</h1>
     <p>View and manage notice categories.</p>
 

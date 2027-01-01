@@ -140,10 +140,6 @@ $stmt->execute([$login, $login]);
 
         </form>
 
-       <div class="login-divider">
-    <span>OR</span>
-</div>
-
     </main>
 
     <script src="assets/js/ajax.js"></script>

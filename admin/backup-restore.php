@@ -103,6 +103,11 @@ requireRole(['admin']);
 <body>
 
     <div class="backup-container">
+        <button class="menu-btn" type="button"
+        aria-label="Toggle sidebar"
+        aria-expanded="true">
+    ☰
+</button>
 
         <h1>Database Backup & Restore</h1>
 

@@ -65,7 +65,11 @@ $users = $pdo->query(
 </nav>
 </aside>
 <div class="main-content">
-    <h1>Manage Users</h1>
+    <button class="menu-btn" type="button"
+        aria-label="Toggle sidebar"
+        aria-expanded="true">
+    ☰
+</button><h1>Manage Users</h1>
 
     <table>
         <tr>

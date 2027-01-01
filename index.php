@@ -318,7 +318,11 @@ $notices = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 <!-- TOP SEARCH BAR -->
 <header class="topbar">
-    <form id="searchForm" class="topbar-search" method="GET" action="index.php">
+   <button class="menu-btn" type="button"
+        aria-label="Toggle sidebar"
+        aria-expanded="true">
+    ☰
+</button> <form id="searchForm" class="topbar-search" method="GET" action="index.php">
 
     <!-- Search input -->
     <i class="fas fa-search"></i>

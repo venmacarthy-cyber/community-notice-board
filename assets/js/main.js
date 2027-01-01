@@ -1031,3 +1031,30 @@ document.addEventListener("DOMContentLoaded", function () {
         viewAllButton.style.display = "none";
     });
 });
+// Global Sidebar Toggle
+document.addEventListener('DOMContentLoaded', function () {
+
+    const menuBtn = document.querySelector('.menu-btn');
+    const sidebar = document.querySelector('.sidebar');
+    const mainContent = document.querySelector('.main-content');
+
+    if (!menuBtn || !sidebar || !mainContent) {
+        return;
+    }
+
+    menuBtn.addEventListener('click', function () {
+
+        if (sidebar.style.display === 'none') {
+            sidebar.style.display = '';
+            mainContent.style.width = '';
+            menuBtn.setAttribute('aria-expanded', 'true');
+
+        } else {
+            sidebar.style.display = 'none';
+            mainContent.style.width = '100%';
+            menuBtn.setAttribute('aria-expanded', 'false');
+        }
+
+    });
+
+});

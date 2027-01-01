@@ -87,7 +87,13 @@ $recentComments = $pdo->query(
     <main class="main-content">
 
         <header class="topbar">
+            <button class="menu-btn" type="button"
+        aria-label="Toggle sidebar"
+        aria-expanded="true">
+    ☰
+</button>
             <h1>Admin Dashboard</h1>
+    
         </header>
 
         <p>

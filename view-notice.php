@@ -28,6 +28,70 @@ $notice = $stmt->fetch(PDO::FETCH_ASSOC);
 if (!$notice) {
     die("Notice not found.");
 }
+// Handle bookmark button
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['bookmark_action'])) {
+
+    $userId = (int) ($_SESSION['user_id'] ?? 0);
+
+    if ($userId <= 0) {
+        die("Please log in to bookmark notices.");
+    }
+
+    $submittedToken = $_POST['csrf_token'] ?? '';
+
+    if (!hash_equals($_SESSION['csrf_token'], $submittedToken)) {
+        die("Invalid security token. Please refresh the page.");
+    }
+
+    // Check whether this notice is already bookmarked
+    $stmt = $pdo->prepare(
+        "SELECT bookmark_id FROM bookmarks
+         WHERE user_id = ? AND notice_id = ?"
+    );
+
+    $stmt->execute([$userId, $noticeId]);
+    $existingBookmark = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($existingBookmark) {
+
+        // Remove bookmark
+        $stmt = $pdo->prepare(
+            "DELETE FROM bookmarks
+             WHERE user_id = ? AND notice_id = ?"
+        );
+
+        $stmt->execute([$userId, $noticeId]);
+
+    } else {
+
+        // Save bookmark
+        $stmt = $pdo->prepare(
+            "INSERT INTO bookmarks (user_id, notice_id)
+             VALUES (?, ?)"
+        );
+
+        $stmt->execute([$userId, $noticeId]);
+    }
+
+    header("Location: view-notice.php?id=" . $noticeId);
+    exit;
+}
+
+// Check current bookmark status
+$userId = (int) ($_SESSION['user_id'] ?? 0);
+$isBookmarked = false;
+
+if ($userId > 0) {
+
+    $stmt = $pdo->prepare(
+        "SELECT bookmark_id FROM bookmarks
+         WHERE user_id = ? AND notice_id = ?"
+    );
+
+    $stmt->execute([$userId, $noticeId]);
+
+    $isBookmarked = (bool) $stmt->fetch(PDO::FETCH_ASSOC);
+}
 ?>
 
 <!DOCTYPE html>
@@ -46,7 +110,7 @@ if (!$notice) {
 
 <div class="dashboard">
 
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
 <img src="/community-notice-board/assets/images/cnbs-logo.jpeg"
      alt="CNBS Logo"
      class="sidebar-logo">
@@ -74,9 +138,13 @@ if (!$notice) {
     <!-- Top Navigation -->
    <header class="topbar">
 
-    <button class="menu-btn" type="button" aria-label="Toggle navigation">
-        ☰
-    </button>
+   <button class="menu-btn"
+        type="button"
+        aria-label="Toggle sidebar"
+        aria-expanded="true"
+        aria-controls="sidebar">
+    ☰
+</button>
 
     <form class="topbar-search" method="GET" action="index.php">
 
@@ -113,10 +181,34 @@ if (!$notice) {
                 </small>
             </div>
 
-            <button type="button" class="bookmark-btn">
-                <i class="fa-regular fa-bookmark"></i>
-                Bookmark
-            </button>
+            <?php if ($userId > 0): ?>
+
+    <form method="POST"
+          action="view-notice.php?id=<?= $noticeId ?>">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
+
+        <input type="hidden"
+               name="bookmark_action"
+               value="toggle">
+
+        <button type="submit" class="bookmark-btn">
+
+            <i class="<?= $isBookmarked ? 'fa-solid' : 'fa-regular' ?> fa-bookmark"></i>
+
+            <?= $isBookmarked ? 'Bookmarked' : 'Bookmark' ?>
+
+        </button>
+
+    </form>
+
+<?php else: ?>
+
+    <p>Please log in to bookmark this notice.</p>
+
+<?php endif; ?>
         </div>
 
         <!-- Notice Information -->
@@ -163,31 +255,27 @@ if (!$notice) {
 
         <?php if (isset($_SESSION['user_id'])): ?>
 
-            <form id="commentForm"
-                  data-endpoint="includes/comments.php?notice_id=<?= $noticeId ?>">
+    <form id="commentForm"
+      action="includes/comments.php?notice_id=<?= urlencode((string)$noticeId) ?>"
+      method="POST"
+      data-endpoint="includes/comments.php?notice_id=<?= urlencode((string)$noticeId) ?>">
 
-                <input type="text"
-                       id="commentInput"
-                       maxlength="1000"
-                       placeholder="Add a comment..."
-                       aria-label="Add a comment">
+        <input type="text"
+               id="commentInput"
+               maxlength="1000"
+               placeholder="Add a comment..."
+               aria-label="Add a comment">
 
-                <button type="submit">Post</button>
-            </form>
+        <button type="submit">Post</button>
+    </form>
 
-        <?php else: ?>
+<?php else: ?>
 
-            <p>
-                <a href="login.php">Log in</a> to post a comment.
-            </p>
+    <p>
+        <a href="login.php">Log in</a> to post a comment.
+    </p>
 
-            <form id="commentForm" hidden
-                  data-endpoint="includes/comments.php?notice_id=<?= $noticeId ?>">
-                <input type="text" id="commentInput">
-            </form>
-
-        <?php endif; ?>
-
+<?php endif; ?>
     </section>
 
 </main>

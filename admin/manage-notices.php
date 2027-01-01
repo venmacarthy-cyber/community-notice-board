@@ -122,7 +122,12 @@ $notices = $pdo->query(
 </aside>
 
 <div class="main-content">
-    <p style="color: red; font-size: 24px;">MAIN CONTENT TEST</p>
+    <button class="menu-btn" type="button"
+        aria-label="Toggle sidebar"
+        aria-expanded="true">
+    ☰
+</button><p style="color: red; font-size: 24px;">MAIN CONTENT TEST</p>
+    
     <h1>Manage Notices</h1>
 
     <h2>Add New Notice</h2>
