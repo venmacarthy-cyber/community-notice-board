@@ -184,6 +184,9 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
             <a class="active" href="bookmarks.php">
                 Bookmarks
             </a>
+            <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
+    <a href="../admin/dashboard.php">Admin Portal</a>
+<?php endif; ?>
 
         </nav>
 
