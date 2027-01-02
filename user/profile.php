@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // Retrieve the latest saved profile information
 $stmt = $pdo->prepare(
-    "SELECT username, email FROM users WHERE user_id = :id"
+    "SELECT username, email, role FROM users WHERE user_id = :id"
 );
 
 $stmt->execute([':id' => $userId]);
@@ -108,12 +108,17 @@ if (!$user) {
 </div>
 
 <nav>
-<a href="../index.php">Home</a>
-<a href="my-notices.php">My Notices</a>
-<a href="bookmarks.php">Bookmarks</a>
-<?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
-    <a href="../admin/dashboard.php">Admin Portal</a>
-<?php endif; ?>
+    <a href="../index.php">Home</a>
+
+    <?php if (in_array($_SESSION['role'] ?? '', ['community_manager', 'admin'], true)): ?>
+        <a href="my-notices.php">My Notices</a>
+    <?php endif; ?>
+
+    <a href="bookmarks.php">Bookmarks</a>
+
+    <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
+        <a href="../admin/dashboard.php">Admin Portal</a>
+    <?php endif; ?>
 </nav>
 </aside>
 
@@ -141,6 +146,13 @@ if (!$user) {
         value="<?php echo htmlspecialchars($user['email']); ?>"
         required
     >
+   <label>Role</label>
+<input
+    type="text"
+    value="<?php echo htmlspecialchars($_SESSION['role'] ?? ''); ?>"
+    readonly
+    style="background-color: #f0f0f0; cursor: not-allowed;"
+>
 
 
     <button type="submit">Update Profile</button>

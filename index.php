@@ -305,12 +305,17 @@ $notices = $stmt->fetchAll(PDO::FETCH_ASSOC);
 </div>
 
 <nav>
-<a href="index.php">Home</a>
-<a href="user/my-notices.php">My Notices</a>
-<a href="user/bookmarks.php">Bookmarks</a>
-<?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
-    <a href="admin/dashboard.php">Admin Portal</a>
-<?php endif; ?>
+    <a href="index.php">Home</a>
+
+    <?php if (in_array($_SESSION['role'] ?? '', ['community_manager', 'admin'], true)): ?>
+        <a href="my-notices.php">My Notices</a>
+    <?php endif; ?>
+
+    <a href="user/bookmarks.php">Bookmarks</a>
+
+    <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
+        <a href="../admin/dashboard.php">Admin Portal</a>
+    <?php endif; ?>
 </nav>
 </aside>
 

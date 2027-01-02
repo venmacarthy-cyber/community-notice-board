@@ -175,20 +175,19 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
 
         </div>
 
-        <nav>
+       <nav>
+    <a href="../index.php">Home</a>
 
-            <a href="../index.php">Home</a>
+    <?php if (in_array($_SESSION['role'] ?? '', ['community_manager', 'admin'], true)): ?>
+        <a href="my-notices.php">My Notices</a>
+    <?php endif; ?>
 
-            <a href="my-notices.php">My Notices</a>
+    <a href="bookmarks.php">Bookmarks</a>
 
-            <a class="active" href="bookmarks.php">
-                Bookmarks
-            </a>
-            <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
-    <a href="../admin/dashboard.php">Admin Portal</a>
-<?php endif; ?>
-
-        </nav>
+    <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
+        <a href="../admin/dashboard.php">Admin Portal</a>
+    <?php endif; ?>
+</nav>
 
     </aside>
 

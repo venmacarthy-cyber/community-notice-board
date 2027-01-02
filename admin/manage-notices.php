@@ -110,25 +110,31 @@ $notices = $pdo->query(
     </div>
 
     <nav>
-        <a href="../index.php">Home</a>
-        <a href="../user/my-notices.php">My Notices</a>
-        <a href="../user/bookmarks.php">Bookmarks</a>
+    <a href="dashboard.php">Admin Portal</a>
 
-        <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
-            <a href="../admin/dashboard.php">Admin Portal</a>
-        <?php endif; ?>
-    </nav>
+    <a href="manage-notices.php">Manage Notices</a>
+
+    <a href="manage-categories.php">Manage Categories</a>
+
+    <a href="manage-users.php">Manage Users</a>
+
+    <a href="comments.php">Manage Comments</a>
+
+    <a href="backup-restore.php">Database Backup & Restore</a>
+</nav>
 
 </aside>
 
 <div class="main-content manage-notices">
+    <div class="page-header">
     <button class="menu-btn" type="button"
         aria-label="Toggle sidebar"
         aria-expanded="true">
-    ☰
-</button>
-    
+        ☰
+    </button>
+
     <h1>Manage Notices</h1>
+</div>
 <div class="notice-filter">
     <a href="manage-notices.php?filter=Approved"
        class="filter-btn">
@@ -169,23 +175,58 @@ $notices = $pdo->query(
         <td><?php echo htmlspecialchars($row['category']); ?></td>
         <td><?php echo htmlspecialchars($row['priority']); ?></td>
         <td><?php echo htmlspecialchars($row['created_at']); ?></td>
-        <td>
-            <a href="comments.php?notice_id=<?php echo $row['notice_id']; ?>">
-                View Comments
-            </a>
+     <td class="action-buttons">
 
-            <form method="POST" class="inline-form"
-                  onsubmit="return confirm('Delete this notice?');">
-                <input type="hidden" name="notice_id"
-                       value="<?php echo $row['notice_id']; ?>">
-                <button type="submit" name="delete_notice">
-                    Delete
-                </button>
-            </form>
-        </td>
+    <button type="button" class="approve-btn">
+        Approve
+    </button>
+
+    <button type="button" class="archive-btn">
+        Archive
+    </button>
+
+    <form method="POST" class="inline-form"
+          onsubmit="return confirm('Delete this notice?');">
+
+        <input type="hidden" name="notice_id"
+               value="<?php echo $row['notice_id']; ?>">
+
+        <button type="submit" name="delete_notice"
+                class="delete-btn">
+            Delete
+        </button>
+    </form>
+
+    <a href="comments.php?notice_id=<?php echo $row['notice_id']; ?>"
+       class="view-comments-btn">
+        View Comments
+    </a>
+
+</td>
     </tr>
     <?php endforeach; ?>
 </table>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
 
+    const menuBtn = document.querySelector('.menu-btn');
+    const adminLayout = document.querySelector('.admin-layout');
+
+    if (menuBtn && adminLayout) {
+
+        menuBtn.addEventListener('click', function () {
+
+            adminLayout.classList.toggle('sidebar-collapsed');
+
+            const isCollapsed =
+                adminLayout.classList.contains('sidebar-collapsed');
+
+            menuBtn.setAttribute('aria-expanded', !isCollapsed);
+        });
+
+    }
+
+});
+</script>
 </body>
 </html>

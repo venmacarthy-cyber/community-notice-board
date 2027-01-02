@@ -106,14 +106,19 @@ $comments = $stmt->fetchAll(PDO::FETCH_ASSOC);
             </span>
         </div>
 
-        <nav>
-            <a href="../index.php">Home</a>
-            <a href="dashboard.php">Admin Dashboard</a>
-            <a href="manage-notices.php">Manage Notices</a>
-            <a href="manage-users.php">Manage Users</a>
-            <a class="active" href="manage-comments.php">Manage Comments</a>
-        </nav>
+       <nav>
+    <a href="dashboard.php">Admin Portal</a>
 
+    <a href="manage-notices.php">Manage Notices</a>
+
+    <a href="manage-categories.php">Manage Categories</a>
+
+    <a href="manage-users.php">Manage Users</a>
+
+    <a href="comments.php">Manage Comments</a>
+
+    <a href="backup-restore.php">Database Backup & Restore</a>
+</nav>
     </aside>
 
     <!-- Main Content -->

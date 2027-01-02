@@ -1,9 +1,11 @@
-
 <?php
 require_once '../includes/auth.php';
 require_once '../includes/database.php';
 
 checkLogin();
+
+// Only Community Managers and Admins can access My Notices
+requireRole(['community_manager', 'admin']);
 
 $userId = (int) $_SESSION['user_id'];
 

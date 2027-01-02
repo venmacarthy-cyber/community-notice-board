@@ -28,6 +28,12 @@ $notice = $stmt->fetch(PDO::FETCH_ASSOC);
 if (!$notice) {
     die("Notice not found.");
 }
+// Load all categories for the category dropdown
+$stmtCategories = $pdo->query(
+    "SELECT category_id, name FROM categories ORDER BY name ASC"
+);
+
+$categories = $stmtCategories->fetchAll(PDO::FETCH_ASSOC);
 // Handle bookmark button
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['bookmark_action'])) {
 
@@ -123,45 +129,77 @@ if ($userId > 0) {
 </div>
 
 <nav>
-<a href="index.php">Home</a>
-<a href="/community-notice-board/user/my-notices.php">My Notices</a>
-<a href="/community-notice-board/user/bookmarks.php">Bookmarks</a>
-<?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
-    <a href="/community-notice-board/admin/dashboard.php">Admin Portal</a>
-<?php endif; ?>
+    <a href="index.php">Home</a>
+
+    <?php if (in_array($_SESSION['role'] ?? '', ['community_manager', 'admin'], true)): ?>
+        <a href="my-notices.php">My Notices</a>
+    <?php endif; ?>
+
+    <a href="user/bookmarks.php">Bookmarks</a>
+
+    <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
+        <a href="../admin/dashboard.php">Admin Portal</a>
+    <?php endif; ?>
 </nav>
 </aside>
 
     
 <main class="main-content">
 
-    <!-- Top Navigation -->
-   <header class="topbar">
-
-   <button class="menu-btn"
-        type="button"
+   <!-- TOP SEARCH BAR -->
+<header class="topbar">
+   <button class="menu-btn" type="button"
         aria-label="Toggle sidebar"
-        aria-expanded="true"
-        aria-controls="sidebar">
+        aria-expanded="true">
     ☰
-</button>
+</button> <form id="searchForm" class="topbar-search" method="GET" action="index.php">
 
-    <form class="topbar-search" method="GET" action="index.php">
+    <!-- Search input -->
+    <i class="fas fa-search"></i>
 
-        <input
-            type="search"
-            name="search"
-            placeholder="Search notices..."
-        >
+    <input
+        type="search"
+        name="q"
+        placeholder="Search notices..."
+        value="<?php echo htmlspecialchars($searchKeyword, ENT_QUOTES, 'UTF-8'); ?>"
+    >
 
-        <button type="submit" class="search-btn">
-            <i class="fas fa-search"></i>
-        </button>
+    <button type="submit" class="search-btn">Search</button>
 
-    </form>
+<a href="index.php" class="reset-btn">Reset</a>
 
+    <!-- Category and Priority dropdowns go here -->
+     <?php if ($searchKeyword !== ''): ?>
+                        
+<div class="search-filter-options">
+
+    <select name="category_id">
+        <option value="">All Categories</option>
+
+        <?php foreach ($categories as $cat): ?>
+            <option
+                value="<?php echo (int) $cat['category_id']; ?>"
+                <?php echo $selectedCategory !== '' && $selectedCategory === (int) $cat['category_id'] ? 'selected' : ''; ?>>
+                <?php echo htmlspecialchars($cat['name'], ENT_QUOTES, 'UTF-8'); ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+
+    <select name="priority">
+        <option value="">All Priorities</option>
+
+        <option value="Low" <?php echo $selectedPriority === 'Low' ? 'selected' : ''; ?>>Low</option>
+        <option value="Medium" <?php echo $selectedPriority === 'Medium' ? 'selected' : ''; ?>>Medium</option>
+        <option value="High" <?php echo $selectedPriority === 'High' ? 'selected' : ''; ?>>High</option>
+    </select>
+
+</div>
+
+                    <?php endif; ?>
+
+
+</form>
 </header>
-
     <!-- Back Link -->
     <a href="index.php" class="back-link">
         ← Back to Notices

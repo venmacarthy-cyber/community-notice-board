@@ -19,14 +19,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = strtolower(trim($_POST['email'] ?? ''));
     $password = $_POST['password'] ?? '';
     $confirmPassword = $_POST['confirmPassword'] ?? '';
+    $role = $_POST['role'] ?? 'resident';
 
     if (!hash_equals($_SESSION['csrf_token'], $token)) {
         $message = 'Invalid request. Please refresh the page.';
     } elseif ($username === '' || $email === '') {
         $message = 'Username and email are required.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $message = 'Please enter a valid email address.';
-    } elseif (strlen($password) < 8) {
+   } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    $message = 'Please enter a valid email address.';
+} elseif (!in_array($role, ['resident', 'community_manager'], true)) {
+    $message = 'Invalid role selected.';
+} elseif (strlen($password) < 8) {
         $message = 'Password must be at least 8 characters.';
     } elseif ($password !== $confirmPassword) {
         $message = 'Passwords do not match.';
@@ -46,15 +49,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 );
 
                 $stmt = $pdo->prepare(
-                    'INSERT INTO users (username, email, password)
-                     VALUES (?, ?, ?)'
-                );
+    'INSERT INTO users (username, email, password, role)
+     VALUES (?, ?, ?, ?)'
+);
 
-                $stmt->execute([
-                    $username,
-                    $email,
-                    $hashedPassword
-                ]);
+$stmt->execute([
+    $username,
+    $email,
+    $hashedPassword,
+    $role
+]);
 
                 $_SESSION['flash_message'] =
                     'Registration successful! You can now log in.';
@@ -82,6 +86,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/responsive.css">
+    <style>
+        #role {
+            width: 100%;
+            padding: 14px 12px;
+            font-size: 16px;
+            min-height: 48px;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+    </style>
 </head>
 
 <body class="auth-page">
@@ -149,6 +163,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 placeholder="Confirm Password"
                 required
             >
+            <label for="role">Select Your Role</label>
+
+<select name="role" id="role" required>
+    <option value="resident">Resident</option>
+    <option value="community_manager">Community Manager</option>
+</select>
 
             <button type="submit" name="register">
                 Register

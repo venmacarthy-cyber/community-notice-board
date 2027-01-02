@@ -535,13 +535,19 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
         </a>
     </div>
 
-    <nav>
-        <a href="../index.php">Home</a>
-        <a href="../user/my-notices.php">My Notices</a>
-        <a href="../user/bookmarks.php">Bookmarks</a>
-        <a href="dashboard.php">Admin Portal</a>
-    </nav>
+   <nav>
+    <a href="dashboard.php">Admin Portal</a>
 
+    <a href="manage-notices.php">Manage Notices</a>
+
+    <a href="manage-categories.php">Manage Categories</a>
+
+    <a href="manage-users.php">Manage Users</a>
+
+    <a href="comments.php">Manage Comments</a>
+
+    <a href="backup-restore.php">Database Backup & Restore</a>
+</nav>
 </aside>
 
 <!-- MAIN CONTENT -->

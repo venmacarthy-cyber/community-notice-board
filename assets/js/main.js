@@ -359,58 +359,70 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
     });
+    
+// DISPLAY COMMENT
 
+function addComment(comment) {
+    const card = document.createElement("div");
+    card.className = "comment comment-card";
+    card.dataset.commentId = comment.id;
 
-    // DISPLAY COMMENT
-    function addComment(comment) {
+    // Profile initials
+    const avatar = document.createElement("div");
+    avatar.className = "comment-avatar";
+    avatar.textContent = comment.initials || "U";
 
-        const card = document.createElement("div");
+    // Comment details
+    const details = document.createElement("div");
+    details.className = "comment-details";
 
-        card.className = "comment comment-card";
-        card.dataset.commentId = comment.id;
+    // Username
+    const author = document.createElement("strong");
+    author.className = "comment-author";
+    author.textContent = comment.author || "User";
 
-        const header = document.createElement("div");
-        header.className = "comment-header";
+    // Date and time
+    const dateRow = document.createElement("div");
+    dateRow.className = "comment-date-row";
 
-        const author = document.createElement("strong");
-        author.textContent = comment.author || "User";
+    const date = document.createElement("span");
+    date.className = "comment-date";
+    date.textContent = comment.date || "";
 
-        const date = document.createElement("span");
-        date.textContent = comment.date || "";
+    // Edit and Delete buttons
+    const actions = document.createElement("div");
+    actions.className = "comment-actions";
 
-        const content = document.createElement("p");
-        content.className = "comment-text";
-        content.textContent = comment.comment || "";
-
-        const actions = document.createElement("div");
-        actions.className = "comment-actions";
-
-        if (comment.can_edit) {
-
-            const editButton = document.createElement("button");
-            editButton.type = "button";
-            editButton.className = "edit-comment";
-            editButton.textContent = "Edit";
-
-            actions.appendChild(editButton);
-        }
-
-        if (comment.can_delete) {
-
-            const deleteButton = document.createElement("button");
-            deleteButton.type = "button";
-            deleteButton.className = "delete-comment";
-            deleteButton.textContent = "Delete";
-
-            actions.appendChild(deleteButton);
-        }
-
-        header.append(author, date);
-        card.append(header, content, actions);
-
-        commentsList.prepend(card);
+    if (comment.can_edit) {
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "edit-comment";
+        editButton.textContent = "Edit";
+        actions.appendChild(editButton);
     }
 
+    if (comment.can_delete) {
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "delete-comment";
+        deleteButton.textContent = "Delete";
+        actions.appendChild(deleteButton);
+    }
+
+    // Put buttons alongside the date
+    dateRow.append(date, actions);
+
+    // Comment text
+    const content = document.createElement("p");
+    content.className = "comment-text";
+    content.textContent = comment.comment || "";
+
+    // Arrange everything
+    details.append(author, dateRow, content);
+    card.append(avatar, details);
+
+    commentsList.appendChild(card);
+}
 
     // LOAD EXISTING COMMENTS
     async function loadComments() {

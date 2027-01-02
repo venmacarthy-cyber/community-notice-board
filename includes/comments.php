@@ -27,18 +27,32 @@ function fail($message, $status = 400) {
 // FORMAT COMMENT INFORMATION
 // ======================================
 
+
 function formatComment($row, $userId) {
     $mine = (int)$row['user_id'] === (int)$userId;
 
+    $name = trim($row['username']);
+    $parts = preg_split('/\s+/', $name);
+
+    $initials = strtoupper(substr($parts[0], 0, 1));
+
+if (count($parts) > 1) {
+    $initials .= strtoupper(substr(end($parts), 0, 1));
+} else {
+    $initials .= strtoupper(substr($name, 1, 1));
+}
+
     return [
         'id'         => (int)$row['comment_id'],
-        'author'     => $row['username'],
+        'author'     => $name,
+        'initials'   => $initials,
         'comment'    => $row['content'],
         'date'       => $row['created_at'],
         'can_edit'   => $mine,
         'can_delete' => $mine
     ];
 }
+
 
 // ======================================
 // GET SESSION AND NOTICE ID

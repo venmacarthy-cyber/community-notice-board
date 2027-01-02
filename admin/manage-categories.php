@@ -156,20 +156,26 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
         </a>
     </div>
 
-    <nav>
-        <a href="../index.php">Home</a>
-        <a href="../user/my-notices.php">My Notices</a>
-        <a href="../user/bookmarks.php">Bookmarks</a>
+   <nav>
+    <a href="dashboard.php">Admin Portal</a>
 
-        <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
-            <a href="../admin/dashboard.php">Admin Portal</a>
-        <?php endif; ?>
-    </nav>
+    <a href="manage-notices.php">Manage Notices</a>
+
+    <a href="manage-categories.php">Manage Categories</a>
+
+    <a href="manage-users.php">Manage Users</a>
+
+    <a href="comments.php">Manage Comments</a>
+
+    <a href="backup-restore.php">Database Backup & Restore</a>
+</nav>
 
 </aside>
    </aside>
 
 <div class="main-content manage-categories">
+
+   <div class="page-heading">
 
     <button class="menu-btn" type="button"
         aria-label="Toggle sidebar"
@@ -178,7 +184,9 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
     </button>
 
     <h1>Manage Categories</h1>
-    <p>View and manage notice categories.</p>
+
+</div>
+    
 
     <?php if ($editCategory): ?>
     <div class="card">
@@ -221,7 +229,7 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
         <label>Colour Code</label>
         <input type="text" name="color_code" placeholder="#000000">
 
-        <button type="submit" name="add_category">
+        <button type="submit" class="add-category-btn">
             Add Category
         </button>
     </form>
@@ -286,6 +294,29 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
         </table>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const menuBtn = document.querySelector('.menu-btn');
+    const sidebar = document.querySelector('.sidebar');
+
+    if (menuBtn && sidebar) {
+
+        menuBtn.addEventListener('click', function () {
+
+            sidebar.classList.toggle('sidebar-hidden');
+
+            const isHidden = sidebar.classList.contains('sidebar-hidden');
+
+            menuBtn.setAttribute('aria-expanded', !isHidden);
+
+        });
+
+    }
+
+});
+</script>
 
 </body>
 </html>
